@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Syntax Stream Generative</title>
+  <link rel="stylesheet" href="https://use.typekit.net/qlv0xew.css">
+  
+  <style>
+
+
+
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --nav-height: clamp(68px, 5.838vw, 112.09px);
+      --nav-pad-x: clamp(24px, 4.619vw, 88.68px);
+      --logo-hero-w: clamp(88px, 7.793vw, 149.63px);
+      --logo-nav-w: clamp(28px, 2.097vw, 40.27px);
+    }
+    html {
+      width: 100%;
+      scroll-behavior: smooth;
+      scroll-padding-top: var(--nav-height);
+      background: #000000;
+    }
+    body {
+      width: 100%;
+      min-height: 100vh;
+      background: #000000;
+      color: #ffffff;
+      overflow-x: hidden;
+      overflow-y: auto;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .tool-canvas-area {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      z-index: 0;
+      pointer-events: none;
+    }
+    canvas { display: block; background: transparent; }
+
+    /* Screen 1: 50% black frosted blur veil */
+    #hero-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      pointer-events: none;
+      will-change: opacity;
+    }
+
+    /* Screen 2: Top navbar */
+    #main-navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: var(--nav-height);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--nav-pad-x);
+      pointer-events: none;
+    }
+    #nav-bg {
+      position: absolute;
+      inset: 0;
+      background: #000000;
+      opacity: 0;
+      will-change: opacity;
+    }
+    .nav-link {
+      position: relative;
+      z-index: 1;
+      color: #ffffff;
+      text-decoration: none;
+      font-family: "snaga-unicase-display", sans-serif;
+      font-weight: 700;
+      font-size: clamp(18px, 1.25vw, 24px);
+      line-height: 1;
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+      transition: color 0.2s ease;
+      will-change: opacity, transform;
+    }
+    .nav-link:hover {
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    /* Morphing Logo (centered on Screen 1 -> navbar center on Screen 2) */
+    #brand-logo {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      z-index: 30;
+      width: var(--logo-hero-w);
+      aspect-ratio: 149.6289 / 183.0565;
+      transform-origin: center center;
+      transform: translate3d(-50%, calc(50vh - 50%), 0) rotate(0deg) scale(1);
+      display: block;
+      cursor: pointer;
+      will-change: transform;
+    }
+    #brand-logo svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Scrollable page sections (easy to extend below #home-3) */
+    .page-sections {
+      position: relative;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .screen-section {
+      width: 100%;
+      height: 100vh;
+    }
+
+    /* Screen 3: Black square grid + interactive ink quote */
+    #home-3 {
+      position: relative;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0.72) 85px, #000000 180px);
+      overflow: visible;
+      pointer-events: auto;
+    }
+    .home3-edge-transition {
+      position: absolute;
+      top: -130px;
+      left: 0;
+      right: 0;
+      height: 280px;
+      pointer-events: none;
+      z-index: 2;
+      overflow: hidden;
+    }
+    .home3-edge-blur {
+      position: absolute;
+      inset: 0;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.65) 35%, rgba(0, 0, 0, 1) 52%, rgba(0, 0, 0, 0.45) 78%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.65) 35%, rgba(0, 0, 0, 1) 52%, rgba(0, 0, 0, 0.45) 78%, transparent 100%);
+    }
+    .home3-edge-noise {
+      position: absolute;
+      inset: -32px;
+      opacity: 0.38;
+      background-repeat: repeat;
+      background-size: 192px 192px;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.75) 30%, rgba(0, 0, 0, 1) 50%, rgba(0, 0, 0, 0.5) 76%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.75) 30%, rgba(0, 0, 0, 1) 50%, rgba(0, 0, 0, 0.5) 76%, transparent 100%);
+      animation: home3EdgeGrain 0.32s steps(4) infinite;
+    }
+    @keyframes home3EdgeGrain {
+      0% { transform: translate3d(0, 0, 0); }
+      25% { transform: translate3d(-12px, 6px, 0); }
+      50% { transform: translate3d(8px, -10px, 0); }
+      75% { transform: translate3d(-6px, -4px, 0); }
+      100% { transform: translate3d(10px, 8px, 0); }
+    }
+    .home3-grid {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.2) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.2) 1px, transparent 1px);
+      background-size: clamp(64px, 5.26vw, 101px) clamp(64px, 5.26vw, 101px);
+      background-position: center top;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0px, rgba(0, 0, 0, 0.35) 95px, #000000 200px);
+      mask-image: linear-gradient(to bottom, transparent 0px, rgba(0, 0, 0, 0.35) 95px, #000000 200px);
+      will-change: opacity;
+    }
+    #home3-ink-canvas {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transform: translateY(18px);
+      will-change: opacity, transform;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="tool-canvas-area">
+    <canvas id="canvas" style="display:none"></canvas>
+  </div>
+
+  <div id="hero-veil" aria-hidden="true"></div>
+
+  <header id="main-navbar" aria-label="Primary Navigation">
+    <div id="nav-bg" aria-hidden="true"></div>
+    <a href="#projects" class="nav-link">pROJECTS</a>
+    <a href="#about" class="nav-link">About</a>
+  </header>
+
+  <a href="#home-2" id="brand-logo" aria-label="Home">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 149.6289 183.0565" aria-hidden="true">
+      <path d="M82.1864,108.607l-9.9661,74.4494-16.4722-2.0874,7.6883-58.1448-17.1535,22.4455-13.2274-9.6372,15.0327-20.7709-40.6515,20.2634-7.4366-14.8245,49.6041-24.9052-35.687-6.5268,2.8493-16.2443,32.3597,5.5545-31.8334-29.501,11.2326-12.1319,33.4053,30.7373c2.6904,2.4599,4.8925,4.6931,8.0743,7.1577L79.9998,0l16.212,2.1431-1.2802,10.2098-6.3029,48.032,17.1234-22.7316,13.2602,9.7799-15.0699,20.7052,38.3292-18.9516,7.3573,14.8143-47.3157,23.7449,35.738,6.4399-2.8824,16.3162-32.3079-5.6654,28.5069,26.3794,7.8517,7.4526-9.8063,10.7765c-.2349.2581-.9597,1.0244-1.26.8481l-1.2906-.758-6.0579-5.5082-38.6184-35.42Z" fill="#fff"/>
+    </svg>
+  </a>
+
+  <main class="page-sections">
+    <section id="home-1" class="screen-section" aria-label="Home 1"></section>
+    <section id="home-2" class="screen-section" aria-label="Home 2"></section>
+    <section id="home-3" class="screen-section" aria-label="Home 3">
+      <div class="home3-edge-transition" aria-hidden="true">
+        <div class="home3-edge-blur"></div>
+        <div class="home3-edge-noise"></div>
+      </div>
+      <div class="home3-grid" aria-hidden="true"></div>
+      <canvas id="home3-ink-canvas"></canvas>
+    </section>
+    <!-- Add more portfolio sections (#projects, #about, etc.) below this line -->
+  </main>
+
+  <!-- SVG Filters for Screen 3 Ink Text -->
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;">
+    <defs>
+      <filter id="home3-goo-filter" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="7.5" result="blur" id="home3-goo-blur" />
+        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 80 -40" result="goo" />
+      </filter>
+      <filter id="home3-sharp-filter">
+        <feComponentTransfer in="SourceGraphic">
+          <feFuncA type="linear" slope="255" intercept="-127.5" />
+        </feComponentTransfer>
+      </filter>
+    </defs>
+  </svg>
+
+  <script>
+
+    // Mobile perf: cap devicePixelRatio so canvases allocate fewer pixels.
+    (function() {
+      var _isMobile = window.innerWidth <= 768;
+      if (_isMobile) {
+        var _nativeDPR = window.devicePixelRatio || 1;
+        var _cappedDPR = Math.min(1.5, _nativeDPR);
+        Object.defineProperty(window, 'devicePixelRatio', { get: function() { return _cappedDPR; } });
+      }
+    })();
+
+    window.CanvasRuntimeAPI = (function() {
+      var _exportMode = 'auto';
+      var _exportWidth = 0;
+      var _exportHeight = 0;
+      var _bgState = { mode: 'none', color: '#ffffff', imageEl: null, imageDataURL: null, fit: 'cover' };
+
+
+
+      var _canvas = document.getElementById('canvas');
+      var _area = _canvas ? _canvas.parentElement : document.querySelector('.tool-canvas-area');
+      var _resizeRAF = null;
+
+      function _detectCanvas() {
+        var r = window.renderer || window.threeRenderer;
+        if (r && r.domElement) {
+          _canvas = r.domElement;
+          _area = _canvas.parentElement;
+          return;
+        }
+        var area = document.querySelector('.tool-canvas-area');
+        if (area) {
+          var canvases = area.querySelectorAll('canvas');
+          var visible = [];
+          for (var j = 0; j < canvases.length; j++) {
+            if (canvases[j].style.display !== 'none') visible.push(canvases[j]);
+          }
+          if (visible.length >= 1) {
+            var largest = visible[0];
+            for (var i = 1; i < visible.length; i++) {
+              if (visible[i].width * visible[i].height > largest.width * largest.height) {
+                largest = visible[i];
+              }
+            }
+            _canvas = largest;
+            _area = _canvas.parentElement;
+          }
+        }
+      }
+
+
+
+
+      var _bgPainted = null;
+      function _applyBgCSS() {
+        _detectCanvas();
+        // Pure-DOM tools (and ones that opt out of canvas-managed background, e.g. Three.js
+        // scenes) have no canvas for _detectCanvas to find — paint the tool's host wrapper
+        // instead so the Background control isn't a silent no-op.
+        var target = _canvas || _area;
+        if (!target) return;
+        // Only ever undo our own paint: the wrapper may carry a background the tool set itself,
+        // so None (or a switch to the canvas) clears what the runtime wrote and nothing else.
+        if (_bgPainted && (_bgPainted !== target || _bgState.mode === 'none')) {
+          _bgPainted.style.background = '';
+          _bgPainted.style.backgroundImage = '';
+          _bgPainted = null;
+        }
+        if (_bgState.mode === 'none') {
+          // The canvas itself keeps its long-standing reset; the wrapper fallback is left alone.
+          if (target === _canvas) target.style.background = '';
+          return;
+        }
+        _bgPainted = target;
+        if (_bgState.mode === 'solid') {
+          target.style.background = _bgState.color;
+        } else if (_bgState.mode === 'image') {
+          if (_bgState.imageDataURL) {
+            var fitCss = _bgState.fit === 'fill' ? '100% 100%' : _bgState.fit;
+            target.style.backgroundColor = _bgState.color;
+            target.style.backgroundImage = 'url("' + _bgState.imageDataURL + '")';
+            target.style.backgroundSize = fitCss;
+            target.style.backgroundPosition = 'center';
+            target.style.backgroundRepeat = 'no-repeat';
+          } else {
+            target.style.backgroundImage = '';
+            target.style.backgroundColor = _bgState.color;
+          }
+        }
+      }
+
+      function setBackground(state) {
+        state = state || {};
+        _bgState.mode = state.mode || 'none';
+        _bgState.color = state.color || '#ffffff';
+        _bgState.fit = state.fit || 'cover';
+        if (state.image && state.image !== _bgState.imageDataURL) {
+          _bgState.imageDataURL = state.image;
+          _bgState.imageEl = null;
+          _applyBgCSS();
+          var img = new Image();
+          img.onload = function() {
+            if (_bgState.imageDataURL !== state.image) return;
+            _bgState.imageEl = img;
+          };
+          img.src = state.image;
+        } else if (!state.image) {
+          _bgState.imageEl = null;
+          _bgState.imageDataURL = null;
+        }
+        _applyBgCSS();
+      }
+
+      function getBackground() {
+        return { mode: _bgState.mode, color: _bgState.color, fit: _bgState.fit };
+      }
+
+      function setCanvas(el) {
+        _canvas = el;
+        _area = el ? el.parentElement : document.querySelector('.tool-canvas-area');
+        if (_bgState.mode !== 'none') _applyBgCSS();
+      }
+
+      function setExportDimensions(w, h) {
+        _detectCanvas();
+        _exportMode = 'fixed';
+        _exportWidth = Math.max(1, Math.round(w || 1));
+        _exportHeight = Math.max(1, Math.round(h || 1));
+        if (_canvas) {
+          _canvas.width = _exportWidth;
+          _canvas.height = _exportHeight;
+        }
+        if (window.p5 && typeof window.resizeCanvas === 'function') window.resizeCanvas(_exportWidth, _exportHeight);
+        if (window.renderer && window.renderer.setSize) window.renderer.setSize(_exportWidth, _exportHeight, false);
+        if (window.hydra && window.hydra.setResolution) window.hydra.setResolution(_exportWidth, _exportHeight);
+        window.dispatchEvent(new Event('resize'));
+      }
+
+      function fitToArea() {}
+
+      function getExportDimensions() {
+        if (_exportMode === 'fixed') return { width: _exportWidth, height: _exportHeight, mode: 'fixed' };
+        _detectCanvas();
+        var __cw = _canvas ? _canvas.width : 0;
+        var __ch = _canvas ? _canvas.height : 0;
+        // A canvas still at the HTML default (300x150), or at zero, has never been
+        // sized, so it is not evidence of the export size. Answering from it is
+        // CIRCULAR: a tool that appends its own canvas and then asks is handed its
+        // own default straight back and sizes itself to that. That is how a
+        // 4096x1554 render came out as 300x150 of content on a blank frame -
+        // _detectCanvas skips display:none, so the correctly-sized canvas the tool
+        // had just hidden was passed over in favour of the tool's unsized one.
+        //
+        // The question is "how big is the export", so measure the surface the frame
+        // is captured from, not whichever canvas happens to be findable.
+        if (__cw && __ch && !(__cw === 300 && __ch === 150)) {
+          return { width: __cw, height: __ch, mode: 'auto' };
+        }
+        var __area = _area || document.querySelector('.tool-canvas-area');
+        var __aw = __area ? __area.clientWidth : 0;
+        var __ah = __area ? __area.clientHeight : 0;
+        if (!__aw || !__ah) { __aw = window.innerWidth; __ah = window.innerHeight; }
+        return { width: __aw, height: __ah, mode: 'auto' };
+      }
+
+      function isFixedExportMode() { return _exportMode === 'fixed'; }
+
+      function _onAreaResize() {
+        var r = window.renderer || window.threeRenderer;
+        if (!r || !r.setSize) return;
+        if (_resizeRAF) cancelAnimationFrame(_resizeRAF);
+        _resizeRAF = requestAnimationFrame(function() {
+          _detectCanvas();
+          if (!_area) return;
+          var w = _area.clientWidth;
+          var h = _area.clientHeight;
+          if (w <= 0 || h <= 0) return;
+          r.setSize(w, h);
+          window.dispatchEvent(new Event('resize'));
+        });
+      }
+      if (typeof ResizeObserver !== 'undefined' && _area) {
+        new ResizeObserver(_onAreaResize).observe(_area);
+      }
+      window.addEventListener('resize', _onAreaResize);
+
+      setTimeout(function() {
+        _detectCanvas();
+        if (_bgState.mode !== 'none') _applyBgCSS();
+      }, 500);
+
+      function getMousePos(event) {
+        _detectCanvas();
+        if (!_canvas) return { x: 0, y: 0 };
+        var rect = _canvas.getBoundingClientRect();
+        var scaleX = _canvas.width / rect.width;
+        var scaleY = _canvas.height / rect.height;
+        var touch = event.touches && event.touches[0]
+          ? event.touches[0]
+          : event.changedTouches && event.changedTouches[0]
+          ? event.changedTouches[0]
+          : null;
+        var clientX = touch ? touch.clientX : event.clientX;
+        var clientY = touch ? touch.clientY : event.clientY;
+        return {
+          x: (clientX - rect.left) * scaleX,
+          y: (clientY - rect.top) * scaleY
+        };
+      }
+
+      function drawImage(ctx, img, x, y, w, h, fit) {
+        if (!img || !img.width || !img.height) return;
+        fit = fit || 'cover';
+        var ar = img.width / img.height;
+        var car = w / h;
+        var sx = 0, sy = 0, sw = img.width, sh = img.height;
+        var dx = x, dy = y, dw = w, dh = h;
+
+        if (fit === 'cover') {
+          if (ar > car) { sw = img.height * car; sx = (img.width - sw) / 2; }
+          else { sh = img.width / car; sy = (img.height - sh) / 2; }
+        } else if (fit === 'contain') {
+          if (ar > car) { dh = w / ar; dy = y + (h - dh) / 2; }
+          else { dw = h * ar; dx = x + (w - dw) / 2; }
+        }
+
+        ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+      }
+
+      return {
+        setCanvas: setCanvas,
+        setBackground: setBackground,
+        getBackground: getBackground,
+        setExportDimensions: setExportDimensions,
+        fitToArea: fitToArea,
+        getExportDimensions: getExportDimensions,
+        isFixedExportMode: isFixedExportMode,
+
+
+        getMousePos: getMousePos,
+        drawImage: drawImage
+      };
+    })();
+
+    window.BrikCanvas = window.CanvasRuntimeAPI;
+    window.BrikControls = window.ControlsAPI;
+
+    (function() {
+      var srcDesc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+      if (srcDesc && srcDesc.set) {
+        Object.defineProperty(HTMLImageElement.prototype, 'src', {
+          get: srcDesc.get,
+          set: function(val) {
+            if (val && typeof val === 'string' && !val.startsWith('data:') && !this.crossOrigin) {
+              this.crossOrigin = 'anonymous';
+            }
+            srcDesc.set.call(this, val);
+          },
+          configurable: true,
+          enumerable: true
+        });
+      }
+    })();
+
+    window.loadImage = function(src, callback) {
+      var img = new Image();
+      if (src && typeof src === 'string' && !src.startsWith('data:')) {
+        img.crossOrigin = 'anonymous';
+      }
+      img.onload = function() { if (callback) callback(img); };
+      img.onerror = function() { console.error('Failed to load image:', src); };
+      img.src = src;
+      return img;
+    };
+  
+  </script>
+  <script type="module">
+    // Standalone Three.js mode — renderer creates and owns the visible canvas
+    var controls = (function() {
+      // Escaped, not merely stringified: control values are author-supplied, and a text value
+      // holding a script-closing tag would end this block and render the rest as markup.
+      var _v = {"playing":true,"zoomSpeed":0.6,"gallery":["./images%20for%20home%20page/fe.jpg","./images%20for%20home%20page/JPG%202K%20(25).jpg","./images%20for%20home%20page/JPG%202K%20(7).jpg","./images%20for%20home%20page/JPG%202K%20(93).jpg","./images%20for%20home%20page/_MG_8542.JPG"],"brightness":1,"rows":6,"cols":6,"tvSize":3,"tvSpacing":1.15,"noiseIntensity":0.76,"flickerStrength":0.6,"glitchFreq":0.67,"curvature":0.58,"zoomDepth":2.5,"autoZoom":true,"__sys_bg":{"mode":"solid","color":"#ffffff","image":null,"fit":"cover"}};
+      var _defaults = JSON.parse(JSON.stringify(_v));
+      var _listeners = {};
+      var _anyListeners = [];
+      var _actionListeners = {};
+      function _notify(key, value) {
+        if (_listeners[key]) _listeners[key].forEach(function(fn) { fn(value); });
+        _anyListeners.forEach(function(fn) { fn(key, value); });
+      }
+      function _hexToRgb(hex) {
+        var h = String(hex || '').replace('#', '');
+        if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+        if (h.length !== 6 || !/^[0-9a-fA-F]{6}$/.test(h)) return null;
+        return {
+          r: parseInt(h.slice(0, 2), 16),
+          g: parseInt(h.slice(2, 4), 16),
+          b: parseInt(h.slice(4, 6), 16)
+        };
+      }
+      function _clamp(n, min, max) { return Math.min(max, Math.max(min, n)); }
+      function _hexToRgbaCss(hex, opacity0to100) {
+        var rgb = _hexToRgb(hex);
+        if (!rgb) return 'rgba(0,0,0,1)';
+        var op = opacity0to100 != null && !isNaN(Number(opacity0to100)) ? Number(opacity0to100) : 100;
+        var a = _clamp(op, 0, 100) / 100;
+        return 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',' + a + ')';
+      }
+      var api = {
+        get: function(k) { return _v[k]; },
+        getAll: function() { return Object.assign({}, _v); },
+        getDefaults: function() { return JSON.parse(JSON.stringify(_defaults)); },
+        getColorWithAlpha: function(baseKey) { return _hexToRgbaCss(_v[baseKey], _v[baseKey + '_opacity']); },
+        set: function(k, v) { _v[k] = v; _notify(k, v); },
+        setValues: function(values) {
+          if (!values || typeof values !== 'object') return;
+          Object.keys(values).forEach(function(k) {
+            if (!(k in _v)) return;
+            try { _v[k] = JSON.parse(JSON.stringify(values[k])); }
+            catch (e) { _v[k] = values[k]; }
+            _notify(k, _v[k]);
+          });
+        },
+        // Timeline playback: setValues with window.__ctAnimating up for the call, as the editor's
+        // ControlsAPI does, so the embed's echo skips the frames instead of posting each one.
+        setValuesAnimated: function(values) {
+          var hadFlag = window.__ctAnimating;
+          window.__ctAnimating = true;
+          try { api.setValues(values); }
+          finally { if (!hadFlag) window.__ctAnimating = false; }
+        },
+        setDefaults: function(values) {
+          if (!values || typeof values !== 'object') return;
+          Object.keys(values).forEach(function(k) {
+            try { _defaults[k] = JSON.parse(JSON.stringify(values[k])); }
+            catch (e) { _defaults[k] = values[k]; }
+          });
+        },
+        resetAll: function() {
+          Object.keys(_defaults).forEach(function(k) {
+            try { _v[k] = JSON.parse(JSON.stringify(_defaults[k])); }
+            catch (e) { _v[k] = _defaults[k]; }
+            _notify(k, _v[k]);
+          });
+        },
+        triggerAction: function(k) {
+          if (_actionListeners[k]) _actionListeners[k].forEach(function(fn) { fn(); });
+        },
+        onChange: function(k, cb) {
+          if (!_listeners[k]) _listeners[k] = [];
+          _listeners[k].push(cb);
+        },
+        onAny: function(cb) { _anyListeners.push(cb); },
+        onAction: function(k, cb) {
+          if (!_actionListeners[k]) _actionListeners[k] = [];
+          _actionListeners[k].push(cb);
+        }
+      };
+      window.ControlsAPI = api;
+      window.BrikControls = api;
+
+      // Deferred initial-value replay for asset controls. Mirrors the TIMING of the real
+      // widgets (ct-multi-image / ct-image / ct-file): fires after the creative code below has
+      // registered its onChange listeners, so an onChange-only asset loader runs on load.
+      //
+      // It deliberately does NOT mirror their payload/guard semantics:
+      //   * reads _v[k] at fire time, where ct-image/ct-file replay the def.default they
+      //     captured at schedule time. If a tool set a new value at init, replaying the captured
+      //     one would tell listeners a stale value that contradicts _v. (ct-multi-image already
+      //     re-reads live, and would throw on a scalar where the guard below skips.)
+      //   * skips instead of notifying unconditionally. The guard is what stops a wrong-shaped
+      //     value arriving via setValues (parent IPC / projection studio) from reaching a tool
+      //     that expects an array — the build-time filter only covers baked values.
+      // Both differences are intentional and pinned by tests; do not "align" them to the widgets.
+      setTimeout(function() {
+        ["gallery"].forEach(function(k) {
+          var v = _v[k];
+          if (Array.isArray(v)) { if (v.length > 0) _notify(k, v.slice()); }
+          else if (v) { _notify(k, v); }
+        });
+      }, 0);
+      return api;
+    })();
+
+    
+
+    // Creative Code
+    import * as THREE from './vendor/three.module.min.js';
+
+const area = document.querySelector('.tool-canvas-area');
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, area.clientWidth / area.clientHeight, 0.1, 1000);
+camera.position.set(0, 0, 15);
+
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  alpha: true,
+  preserveDrawingBuffer: true,
+});
+renderer.setSize(area.clientWidth, area.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+area.appendChild(renderer.domElement);
+
+window.renderer = renderer;
+window.scene = scene;
+window.camera = camera;
+
+// --- Environment ---
+const roomGroup = new THREE.Group();
+scene.add(roomGroup);
+
+const wallMaterial = new THREE.MeshStandardMaterial({ 
+  color: 0x080808, 
+  roughness: 0.95, 
+  metalness: 0.05 
+});
+
+const floorMaterial = new THREE.MeshStandardMaterial({ 
+  color: 0x040404, 
+  roughness: 0.15, 
+  metalness: 0.9 
+});
+
+const roomDim = 50;
+const roomFloorMesh = new THREE.Mesh(new THREE.PlaneGeometry(roomDim, roomDim), floorMaterial);
+roomFloorMesh.rotation.x = -Math.PI / 2;
+roomFloorMesh.position.y = -12;
+roomFloorMesh.receiveShadow = true;
+roomGroup.add(roomFloorMesh);
+
+const roomCeilingMesh = new THREE.Mesh(new THREE.PlaneGeometry(roomDim, roomDim), wallMaterial);
+roomCeilingMesh.rotation.x = Math.PI / 2;
+roomCeilingMesh.position.y = 18;
+roomGroup.add(roomCeilingMesh);
+
+const roomBackWallMesh = new THREE.Mesh(new THREE.PlaneGeometry(roomDim, 30), wallMaterial);
+roomBackWallMesh.position.z = -roomDim / 2;
+roomBackWallMesh.position.y = 3;
+roomGroup.add(roomBackWallMesh);
+
+const roomLeftWallMesh = new THREE.Mesh(new THREE.PlaneGeometry(roomDim, 30), wallMaterial);
+roomLeftWallMesh.rotation.y = Math.PI / 2;
+roomLeftWallMesh.position.x = -roomDim / 2;
+roomLeftWallMesh.position.y = 3;
+roomGroup.add(roomLeftWallMesh);
+
+const roomRightWallMesh = new THREE.Mesh(new THREE.PlaneGeometry(roomDim, 30), wallMaterial);
+roomRightWallMesh.rotation.y = -Math.PI / 2;
+roomRightWallMesh.position.x = roomDim / 2;
+roomRightWallMesh.position.y = 3;
+roomGroup.add(roomRightWallMesh);
+
+// --- Lighting ---
+const ambient = new THREE.AmbientLight(0xffffff, 0.02);
+scene.add(ambient);
+
+const rimLight = new THREE.PointLight(0xffffff, 30, 100);
+rimLight.position.set(0, 15, 10);
+scene.add(rimLight);
+
+const sideLight = new THREE.PointLight(0x3333ff, 15, 100);
+sideLight.position.set(-20, 5, 5);
+scene.add(sideLight);
+
+// --- CRT Shader ---
+const crtVertexShader = `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const crtFragmentShader = `
+  uniform sampler2D tDiffuse;
+  uniform float time;
+  uniform float noiseIntensity;
+  uniform float flicker;
+  uniform float curvature;
+  uniform float glitch;
+  uniform float flash;
+  uniform float brightness;
+  uniform float imgAspect;
+  varying vec2 vUv;
+
+  vec2 curve(vec2 uv) {
+    uv = uv * 2.0 - 1.0;
+    vec2 offset = abs(uv.yx) / vec2(6.0, 4.0);
+    uv = uv + uv * offset * offset * curvature;
+    uv = uv * 0.5 + 0.5;
+    return uv;
+  }
+
+  float rand(vec2 co) {
+    return fract(sin(dot(co.xy ,vec2(12.9898,78.233))) * 43758.5453);
+  }
+
+  void main() {
+    vec2 uv = curve(vUv);
+    
+    if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
+      gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
+      return;
+    }
+
+    // Glitch
+    float g = glitch * 0.05;
+    if (rand(vec2(time, 0.0)) < g) {
+      uv.x += (rand(vec2(time, uv.y)) - 0.5) * 0.05;
+    }
+
+    float sa = 0.88 / 0.68;
+    vec2 sc = imgAspect > sa ? vec2(sa / imgAspect, 1.0) : vec2(1.0, imgAspect / sa);
+    vec2 suv = (uv - 0.5) * sc * 0.94 + 0.5;
+    vec4 color = texture2D(tDiffuse, suv);
+
+    // Scanlines
+    float s = sin(uv.y * 600.0 + time * 10.0);
+    color.rgb *= 0.92 + 0.08 * s;
+
+    // Noise
+    float n = (rand(uv + time) - 0.5) * noiseIntensity * 0.6;
+    color.rgb += n;
+
+    // Flicker
+    float f = 1.0 - (rand(vec2(time)) * flicker * 0.15);
+    color.rgb *= f;
+
+    // Flash
+    color.rgb += flash * 0.4;
+
+    // Rectangular Vignette (Soft Corners)
+    float vig = 16.0 * uv.x * uv.y * (1.0 - uv.x) * (1.0 - uv.y);
+    color.rgb *= pow(vig, 0.1);
+    color.rgb *= brightness;
+
+    gl_FragColor = vec4(color.rgb, 1.0);
+  }
+`;
+
+// --- TV Management ---
+let tvUnits = [];
+const texLoader = new THREE.TextureLoader();
+let galleryTextures = [];
+
+function loadGallery() {
+  const urls = controls.get('gallery');
+  galleryTextures = urls.map(url => {
+    const tex = texLoader.load(url);
+    tex.minFilter = THREE.LinearFilter;
+    tex.wrapS = THREE.ClampToEdgeWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    return tex;
+  });
+}
+
+function createTVUnit() {
+  const group = new THREE.Group();
+
+  // Housing
+  const bodyGeo = new THREE.BoxGeometry(1, 0.8, 0.7);
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.8 });
+  const body = new THREE.Mesh(bodyGeo, bodyMat);
+  body.castShadow = true;
+  group.add(body);
+
+  // Bezel
+  const bezelGeo = new THREE.BoxGeometry(1.04, 0.84, 0.1);
+  const bezelMat = new THREE.MeshStandardMaterial({ color: 0x0d0d0d, roughness: 0.4, metalness: 0.2 });
+  const bezel = new THREE.Mesh(bezelGeo, bezelMat);
+  bezel.position.z = 0.35;
+  group.add(bezel);
+
+  // Screen
+  const screenGeo = new THREE.PlaneGeometry(0.88, 0.68);
+  const screenMat = new THREE.ShaderMaterial({
+    uniforms: {
+      tDiffuse: { value: galleryTextures[Math.floor(Math.random() * galleryTextures.length)] || null },
+      time: { value: 0 },
+      noiseIntensity: { value: controls.get('noiseIntensity') },
+      flicker: { value: controls.get('flickerStrength') },
+      curvature: { value: controls.get('curvature') },
+      glitch: { value: controls.get('glitchFreq') },
+      flash: { value: 0 },
+      imgAspect: { value: 1.294 },
+      brightness: { value: controls.get('brightness') }
+    },
+    vertexShader: crtVertexShader,
+    fragmentShader: crtFragmentShader
+  });
+  const screen = new THREE.Mesh(screenGeo, screenMat);
+  screen.position.z = 0.41;
+  group.add(screen);
+
+  // Back Glow (Separation)
+  const glowGeo = new THREE.PlaneGeometry(1.4, 1.1);
+  const glowMat = new THREE.MeshBasicMaterial({
+    color: 0x222244,
+    transparent: true,
+    opacity: 0.15,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide
+  });
+  const glow = new THREE.Mesh(glowGeo, glowMat);
+  glow.position.z = -0.36;
+  group.add(glow);
+
+  // Status LED
+  const ledGeo = new THREE.SphereGeometry(0.012, 8, 8);
+  const ledMat = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+  const led = new THREE.Mesh(ledGeo, ledMat);
+  led.position.set(0.46, -0.36, 0.41);
+  group.add(led);
+
+  const tvData = {
+    group,
+    screenMat,
+    glowMat,
+    ledMat,
+    nextSwap: Date.now() + Math.random() * 6000 + 4000,
+    flash: 0
+  };
+
+  return tvData;
+}
+
+function rebuildWallLayout() {
+  tvUnits.forEach(tv => {
+    if (tv.group.parent) tv.group.parent.remove(tv.group);
+    scene.remove(tv.group);
+  });
+  tvUnits = [];
+
+  const rows = controls.get('rows');
+  const cols = controls.get('cols');
+  const size = controls.get('tvSize');
+  const spacing = controls.get('tvSpacing');
+
+  const wallW = cols * (size + spacing);
+  
+  const buildWall = (rotY, pos) => {
+    const wallContainer = new THREE.Group();
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const tv = createTVUnit();
+        tv.group.scale.set(size, size, size);
+        
+        const x = (c - (cols - 1) / 2) * (size + spacing);
+        const y = (r - (rows - 1) / 2) * (size + spacing);
+        
+        tv.group.position.set(x, y, 0);
+        wallContainer.add(tv.group);
+        tvUnits.push(tv);
+      }
+    }
+    wallContainer.rotation.y = rotY;
+    wallContainer.position.copy(pos);
+    scene.add(wallContainer);
+  };
+
+  // Center
+  buildWall(0, new THREE.Vector3(0, 0, -12));
+  // Left
+  buildWall(Math.PI / 2, new THREE.Vector3(-wallW / 2 - 6, 0, -6));
+  // Right
+  buildWall(-Math.PI / 2, new THREE.Vector3(wallW / 2 + 6, 0, -6));
+}
+
+// --- Initialization ---
+loadGallery();
+rebuildWallLayout();
+
+controls.onChange('gallery', () => {
+  loadGallery();
+  rebuildWallLayout();
+});
+
+controls.onAny((key) => {
+  if (['rows', 'cols', 'tvSize', 'tvSpacing'].includes(key)) {
+    rebuildWallLayout();
+  }
+});
+
+// --- Animation ---
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const elapsed = clock.getElapsedTime();
+  const now = Date.now();
+
+  if (controls.get('playing')) {
+    // Camera Zoom
+    if (controls.get('autoZoom')) {
+      const speed = controls.get('zoomSpeed');
+      const depth = controls.get('zoomDepth');
+      camera.position.z = 15 - Math.sin(elapsed * speed * 0.5) * depth;
+    }
+
+    // TV Logic
+    tvUnits.forEach(tv => {
+      tv.screenMat.uniforms.time.value = elapsed;
+      const tImg = tv.screenMat.uniforms.tDiffuse.value && tv.screenMat.uniforms.tDiffuse.value.image;
+      if (tImg && tImg.width && tImg.height) tv.screenMat.uniforms.imgAspect.value = tImg.width / tImg.height;
+      tv.screenMat.uniforms.brightness.value = controls.get('brightness');
+      tv.screenMat.uniforms.noiseIntensity.value = controls.get('noiseIntensity');
+      tv.screenMat.uniforms.flicker.value = controls.get('flickerStrength');
+      tv.screenMat.uniforms.curvature.value = controls.get('curvature');
+      tv.screenMat.uniforms.glitch.value = controls.get('glitchFreq');
+
+      // Image Swapping
+      if (now > tv.nextSwap && galleryTextures.length > 0) {
+        const current = tv.screenMat.uniforms.tDiffuse.value;
+        let next = galleryTextures[Math.floor(Math.random() * galleryTextures.length)];
+        if (galleryTextures.length > 1) {
+          while (next === current) {
+            next = galleryTextures[Math.floor(Math.random() * galleryTextures.length)];
+          }
+        }
+        tv.screenMat.uniforms.tDiffuse.value = next;
+        tv.nextSwap = now + Math.random() * 8000 + 4000;
+        tv.flash = 1.0;
+        
+        // Randomize LED color briefly
+        tv.ledMat.color.set(Math.random() > 0.5 ? 0x00ff00 : 0xff0000);
+      }
+
+      if (tv.flash > 0) {
+        tv.flash *= 0.92;
+        tv.screenMat.uniforms.flash.value = tv.flash;
+      }
+    });
+  }
+
+  renderer.render(scene, camera);
+}
+
+window.addEventListener('resize', () => {
+  const w = area.clientWidth;
+  const h = area.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+});
+
+animate();
+
+
+    // System Background Wiring
+    // Kept in sync, not just applied at boot: the timeline player drives __sys_bg through set().
+    if (typeof CanvasRuntimeAPI !== 'undefined') {
+      var __sysBgVal = controls.get('__sys_bg');
+      if (__sysBgVal) CanvasRuntimeAPI.setBackground(__sysBgVal);
+      controls.onChange('__sys_bg', function(v) {
+        CanvasRuntimeAPI.setBackground(v);
+      });
+    }
+  </script>
+
+  <script>
+    (function() {
+      var veil = document.getElementById('hero-veil');
+      var navBg = document.getElementById('nav-bg');
+      var navLinks = document.querySelectorAll('.nav-link');
+      var logo = document.getElementById('brand-logo');
+      var navbar = document.getElementById('main-navbar');
+      var home3Section = document.getElementById('home-3');
+      var home3Edge = document.querySelector('#home-3 .home3-edge-transition');
+      var home3Grid = document.querySelector('#home-3 .home3-grid');
+      var home3Canvas = document.getElementById('home3-ink-canvas');
+
+      var targetP = 0;
+      var currentP = 0;
+      var targetP3 = 0;
+      var currentP3 = 0;
+      var rafId = null;
+
+      function easeInOutCubic(x) {
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      }
+
+      function applyTransition(p, p3) {
+        var t = easeInOutCubic(p);
+
+        // 1. Fade out the 50% black blur veil
+        var veilOpacity = Math.max(0, 1 - t * 1.15);
+        veil.style.opacity = veilOpacity.toFixed(4);
+        veil.style.visibility = veilOpacity <= 0.001 ? 'hidden' : 'visible';
+
+        // 2. Fade in the black navbar background and links
+        var navT = Math.min(1, Math.max(0, (t - 0.3) / 0.7));
+        navBg.style.opacity = navT.toFixed(4);
+
+        var linkT = Math.min(1, Math.max(0, (t - 0.45) / 0.55));
+        var linkOffset = (1 - linkT) * -8;
+        for (var i = 0; i < navLinks.length; i++) {
+          navLinks[i].style.opacity = linkT.toFixed(4);
+          navLinks[i].style.transform = 'translateY(' + linkOffset.toFixed(2) + 'px)';
+          navLinks[i].style.pointerEvents = linkT > 0.5 ? 'auto' : 'none';
+        }
+
+        // 3. Morph logo from viewport center (Screen 1) to navbar center (Screen 2) with 1 full 360deg rotation
+        var vw = window.innerWidth;
+        var vh = window.innerHeight;
+        var navH = navbar.getBoundingClientRect().height || Math.min(112.09, Math.max(68, vw * 0.05838));
+        var heroW = logo.offsetWidth || Math.min(149.63, Math.max(88, vw * 0.07793));
+        var navLogoW = Math.min(40.27, Math.max(28, vw * 0.02097));
+
+        var startY = vh * 0.5;
+        var endY = navH * 0.5;
+        var y = startY + (endY - startY) * t;
+
+        var endScale = navLogoW / heroW;
+        var scale = 1 + (endScale - 1) * t;
+        var angle = 360 * t;
+
+        logo.style.transform = 'translate3d(-50%, calc(' + y.toFixed(2) + 'px - 50%), 0) rotate(' + angle.toFixed(2) + 'deg) scale(' + scale.toFixed(5) + ')';
+
+        // 4. Reveal Screen 3 edge bridge, grid, and interactive ink text smoothly
+        var t3 = easeInOutCubic(p3);
+        if (home3Edge) {
+          var edgeOpacity = Math.min(1, p3 * 2.5);
+          home3Edge.style.opacity = edgeOpacity.toFixed(4);
+        }
+        if (home3Grid) {
+          home3Grid.style.opacity = t3.toFixed(4);
+        }
+        if (home3Canvas) {
+          var textT = Math.min(1, Math.max(0, (t3 - 0.12) / 0.88));
+          home3Canvas.style.opacity = textT.toFixed(4);
+          home3Canvas.style.transform = 'translateY(' + ((1 - textT) * 18).toFixed(2) + 'px)';
+        }
+      }
+
+      function computeTargets() {
+        var vh = Math.max(1, window.innerHeight);
+        var maxScroll = vh * 0.9;
+        targetP = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+
+        if (home3Section) {
+          var rect = home3Section.getBoundingClientRect();
+          // Starts revealing as Screen 3 enters viewport and completes well before full scroll
+          var startTop = vh * 0.96;
+          var endTop = vh * 0.25;
+          targetP3 = Math.min(1, Math.max(0, (startTop - rect.top) / (startTop - endTop)));
+        }
+      }
+
+      function tick() {
+        var diff1 = targetP - currentP;
+        var diff3 = targetP3 - currentP3;
+        if (Math.abs(diff1) < 0.0005 && Math.abs(diff3) < 0.0005) {
+          currentP = targetP;
+          currentP3 = targetP3;
+          applyTransition(currentP, currentP3);
+          rafId = null;
+          return;
+        }
+        currentP += diff1 * 0.14;
+        currentP3 += diff3 * 0.14;
+        applyTransition(currentP, currentP3);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function updateTarget() {
+        computeTargets();
+        if (!rafId) {
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      logo.addEventListener('click', function(e) {
+        e.preventDefault();
+        if (targetP < 0.5) {
+          window.scrollTo({ top: window.innerHeight, behavior: 'smooth' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+
+      window.addEventListener('scroll', updateTarget, { passive: true });
+      window.addEventListener('resize', function() {
+        computeTargets();
+        applyTransition(currentP, currentP3);
+      });
+
+      computeTargets();
+      currentP = targetP;
+      currentP3 = targetP3;
+      applyTransition(currentP, currentP3);
+    })();
+  </script>
+
+  <script>
+    // Screen 3: Interactive Ink Text over Subtle Square Grid (no cursor trail, no background video)
+    (function() {
+      var canvasEl = document.getElementById('home3-ink-canvas');
+      if (!canvasEl) return;
+      var ctx = canvasEl.getContext('2d');
+      var sectionEl = document.getElementById('home-3');
+      var navbar = document.getElementById('main-navbar');
+      var gooBlurEl = document.getElementById('home3-goo-blur');
+
+      var TEXT_LINES = [
+        'its very easy to be different',
+        'but difficult to be better'
+      ];
+      var BOTTOM_TEXT = '- jony ive';
+      var ORANGE_COLOR = '#FF8533';
+      var WHITE_COLOR = '#ffffff';
+      var FONT_FAMILY = '"snaga-unicase-display", sans-serif';
+      var FONT_WEIGHT = 700;
+
+      var offscreen = document.createElement('canvas');
+      var offCtx = offscreen.getContext('2d', { willReadFrequently: true });
+
+      var w = 0;
+      var h = 0;
+      var particles = [];
+      var cacheKey = '';
+      var fontLoaded = false;
+
+      var currentFontSize = 74;
+      var currentSpread = 7.2;
+      var currentWhiteBlur = 4.1;
+      var currentStep = 3;
+      var bottomTextY = 0;
+      var bottomFontSize = 18;
+
+      var mouse = {
+        x: -9999,
+        y: -9999,
+        clickX: -9999,
+        clickY: -9999,
+        clickTime: 0
+      };
+
+      function getCanvasPos(e) {
+        var rect = canvasEl.getBoundingClientRect();
+        var scaleX = canvasEl.width / Math.max(1, rect.width);
+        var scaleY = canvasEl.height / Math.max(1, rect.height);
+        return {
+          x: (e.clientX - rect.left) * scaleX,
+          y: (e.clientY - rect.top) * scaleY
+        };
+      }
+
+      canvasEl.addEventListener('mousemove', function(e) {
+        var pos = getCanvasPos(e);
+        mouse.x = pos.x;
+        mouse.y = pos.y;
+      });
+
+      canvasEl.addEventListener('mouseleave', function() {
+        mouse.x = -9999;
+        mouse.y = -9999;
+      });
+
+      canvasEl.addEventListener('mousedown', function(e) {
+        var pos = getCanvasPos(e);
+        mouse.x = pos.x;
+        mouse.y = pos.y;
+        mouse.clickX = pos.x;
+        mouse.clickY = pos.y;
+        mouse.clickTime = Date.now();
+      });
+
+      function measureLineWidth(measureCtx, line, letterSpacing) {
+        var total = 0;
+        for (var i = 0; i < line.length; i++) {
+          total += measureCtx.measureText(line[i]).width + letterSpacing;
+        }
+        return total - letterSpacing;
+      }
+
+      function computeLayoutMetrics() {
+        // Match SVG scale (1043px wide on 1920px viewport = ~54.3%) while staying readable on smaller screens
+        var targetMaxW = w < 768 ? w * 0.88 : Math.min(w * 0.82, Math.max(w * 0.543, 520));
+        var fontSize = Math.max(24, Math.round(w * (74 / 1920)));
+        var letterSpacing = fontSize * -0.035;
+
+        offCtx.font = FONT_WEIGHT + ' ' + fontSize + 'px ' + FONT_FAMILY;
+        var widest = 0;
+        for (var i = 0; i < TEXT_LINES.length; i++) {
+          var lw = measureLineWidth(offCtx, TEXT_LINES[i], letterSpacing);
+          if (lw > widest) widest = lw;
+        }
+        if (widest > 0) {
+          fontSize = Math.max(22, Math.min(96, fontSize * (targetMaxW / widest)));
+        }
+        return fontSize;
+      }
+
+      function resizeCanvas() {
+        var rect = sectionEl.getBoundingClientRect();
+        var nextW = Math.max(1, Math.round(rect.width));
+        var nextH = Math.max(1, Math.round(rect.height));
+        if (canvasEl.width !== nextW || canvasEl.height !== nextH) {
+          canvasEl.width = nextW;
+          canvasEl.height = nextH;
+          w = nextW;
+          h = nextH;
+          cacheKey = '';
+        }
+      }
+
+      function initParticles(force) {
+        if (!w || !h) return;
+        var navH = navbar ? navbar.getBoundingClientRect().height : 0;
+        var key = w + 'x' + h + ':' + Math.round(navH) + ':' + (fontLoaded ? '1' : '0');
+        if (!force && cacheKey === key) return;
+        cacheKey = key;
+
+        currentFontSize = computeLayoutMetrics();
+        var scaleFactor = currentFontSize / 145;
+        currentSpread = Math.max(3.6, 14 * scaleFactor);
+        currentWhiteBlur = Math.max(2.0, 8 * scaleFactor);
+        currentStep = Math.max(2, Math.round(5 * scaleFactor));
+
+        var letterSpacing = currentFontSize * -0.035;
+        var lineHeight = currentFontSize * 1.32;
+        var totalHeight = (TEXT_LINES.length - 1) * lineHeight;
+        var centerY = navH + (h - navH) * 0.46;
+        var startY = centerY - totalHeight * 0.5;
+        bottomFontSize = Math.max(15, Math.round(32 * scaleFactor));
+        bottomTextY = startY + totalHeight + currentFontSize * 0.55 + Math.round(40 * scaleFactor);
+
+        offscreen.width = w;
+        offscreen.height = h;
+        offCtx.clearRect(0, 0, w, h);
+        offCtx.fillStyle = '#ffffff';
+        offCtx.font = FONT_WEIGHT + ' ' + currentFontSize + 'px ' + FONT_FAMILY;
+        offCtx.textBaseline = 'middle';
+
+        for (var i = 0; i < TEXT_LINES.length; i++) {
+          var line = TEXT_LINES[i];
+          var y = startY + i * lineHeight;
+          var lineW = measureLineWidth(offCtx, line, letterSpacing);
+          var lx = w * 0.5 - lineW * 0.5;
+          for (var j = 0; j < line.length; j++) {
+            offCtx.fillText(line[j], lx, y);
+            lx += offCtx.measureText(line[j]).width + letterSpacing;
+          }
+        }
+
+        var imgData = offCtx.getImageData(0, 0, w, h).data;
+        particles = [];
+        for (var py = 0; py < h; py += currentStep) {
+          for (var px = 0; px < w; px += currentStep) {
+            var idx = (py * w + px) * 4;
+            if (imgData[idx] > 128) {
+              particles.push({ baseX: px, baseY: py, x: px, y: py, vx: 0, vy: 0 });
+            }
+          }
+        }
+      }
+
+      function draw() {
+        requestAnimationFrame(draw);
+        var rect = sectionEl.getBoundingClientRect();
+        // Skip work while Screen 3 is completely off-screen
+        if (rect.bottom < -50 || rect.top > window.innerHeight + 50) return;
+
+        resizeCanvas();
+        initParticles(false);
+
+        var now = Date.now();
+        var scaleFactor = currentFontSize / 145;
+        var hoverRadius = Math.max(60, 100 * Math.max(0.7, scaleFactor));
+        var clickRadius = Math.max(140, 250 * Math.max(0.7, scaleFactor));
+        var splashAge = now - mouse.clickTime;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Pass 1: Orange (#FF8533) liquid goo halo
+        if (gooBlurEl) {
+          gooBlurEl.setAttribute('stdDeviation', currentSpread.toFixed(2));
+        }
+        ctx.filter = 'url(#home3-goo-filter)';
+        ctx.fillStyle = ORANGE_COLOR;
+        ctx.beginPath();
+
+        var orangeR = currentSpread * 1.5;
+        for (var i = 0; i < particles.length; i++) {
+          var p = particles[i];
+          var dx = mouse.x - p.x;
+          var dy = mouse.y - p.y;
+          var dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < hoverRadius && dist > 0.01) {
+            var force = (hoverRadius - dist) / hoverRadius;
+            p.vx -= (dx / dist) * force * 2;
+            p.vy -= (dy / dist) * force * 2;
+          }
+          if (splashAge < 800) {
+            var cdx = p.x - mouse.clickX;
+            var cdy = p.y - mouse.clickY;
+            var cdist = Math.sqrt(cdx * cdx + cdy * cdy);
+            if (cdist < clickRadius && cdist > 0.1) {
+              var pushStrength = Math.pow((clickRadius - cdist) / clickRadius, 1.5) * (1 - splashAge / 800) * 6;
+              p.vx += (cdx / cdist) * pushStrength;
+              p.vy += (cdy / cdist) * pushStrength;
+            }
+          }
+          p.vx += (p.baseX - p.x) * 0.25;
+          p.vy += (p.baseY - p.y) * 0.25;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.6;
+          p.vy *= 0.6;
+
+          ctx.moveTo(p.x + orangeR, p.y);
+          ctx.arc(p.x, p.y, orangeR, 0, Math.PI * 2);
+        }
+        ctx.fill();
+        ctx.filter = 'none';
+
+        // Pass 2: Crisp white (#ffffff) inner letter core
+        ctx.save();
+        ctx.fillStyle = WHITE_COLOR;
+        ctx.filter = 'blur(' + currentWhiteBlur.toFixed(2) + 'px) url(#home3-sharp-filter)';
+        ctx.beginPath();
+        var whiteR = currentSpread * 0.35;
+        for (var j = 0; j < particles.length; j++) {
+          var q = particles[j];
+          ctx.moveTo(q.x + whiteR, q.y);
+          ctx.arc(q.x, q.y, whiteR, 0, Math.PI * 2);
+        }
+        ctx.fill();
+        ctx.restore();
+
+        // Pass 3: "- jony ive" below main quote
+        ctx.save();
+        ctx.fillStyle = ORANGE_COLOR;
+        ctx.font = FONT_WEIGHT + ' ' + bottomFontSize + 'px ' + FONT_FAMILY;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(BOTTOM_TEXT, w * 0.5, bottomTextY);
+        ctx.restore();
+      }
+
+      resizeCanvas();
+      initParticles(true);
+
+      if (document.fonts && document.fonts.load) {
+        document.fonts.load(FONT_WEIGHT + ' 72px "snaga-unicase-display"').then(function() {
+          fontLoaded = true;
+          initParticles(true);
+        }).catch(function() {});
+        document.fonts.ready.then(function() {
+          fontLoaded = true;
+          initParticles(true);
+        });
+      }
+
+      window.addEventListener('resize', function() {
+        resizeCanvas();
+        initParticles(true);
+      });
+
+      requestAnimationFrame(draw);
+
+      // Local procedural fine CRT grain for the Screen 2 -> Screen 3 top border bridge
+      var noiseEl = document.querySelector('#home-3 .home3-edge-noise');
+      if (noiseEl) {
+        var nc = document.createElement('canvas');
+        nc.width = 192;
+        nc.height = 192;
+        var nctx = nc.getContext('2d');
+        var img = nctx.createImageData(192, 192);
+        var d = img.data;
+        for (var k = 0; k < d.length; k += 4) {
+          var v = Math.random() * 255;
+          d[k] = v;
+          d[k + 1] = v;
+          d[k + 2] = v;
+          d[k + 3] = Math.random() > 0.3 ? 110 : 24;
+        }
+        nctx.putImageData(img, 0, 0);
+        noiseEl.style.backgroundImage = 'url(' + nc.toDataURL('image/png') + ')';
+      }
+    })();
+  </script>
+</body>
+</html>
