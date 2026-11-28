@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Syntax Stream Generative</title>
   <link rel="stylesheet" href="https://use.typekit.net/qlv0xew.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js"
+      }
+    }
+  </script>
   
   <style>
 
@@ -129,10 +136,190 @@
       width: 100%;
       height: 100vh;
     }
+    #home-2 {
+      pointer-events: auto;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+    }
 
-    /* Screen 3: Black square grid + interactive ink quote */
+    /* Screen 3: Opening Spread + Spotlight + Progressive Grey Line (modeled on bajkamalsingh.me) */
+    #drum-spotlight {
+      position: relative;
+      width: 100%;
+      height: 520vh;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0.72) 130px, #000000 260px);
+      overflow: visible;
+      pointer-events: auto;
+      z-index: 6;
+    }
+    .drum-edge-transition {
+      position: absolute;
+      top: -150px;
+      left: 0;
+      right: 0;
+      height: 320px;
+      pointer-events: none;
+      z-index: 2;
+      overflow: hidden;
+    }
+    .drum-edge-blur {
+      position: absolute;
+      inset: 0;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.55) 28%, rgba(0, 0, 0, 1) 50%, rgba(0, 0, 0, 0.45) 78%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.55) 28%, rgba(0, 0, 0, 1) 50%, rgba(0, 0, 0, 0.45) 78%, transparent 100%);
+    }
+    .drum-edge-noise {
+      position: absolute;
+      inset: -32px;
+      opacity: 0.42;
+      mix-blend-mode: screen;
+      background-repeat: repeat;
+      background-size: 192px 192px;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.78) 28%, rgba(0, 0, 0, 1) 50%, rgba(0, 0, 0, 0.5) 76%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.78) 28%, rgba(0, 0, 0, 1) 50%, rgba(0, 0, 0, 0.5) 76%, transparent 100%);
+      animation: home3EdgeGrain 0.32s steps(4) infinite;
+    }
+    .book-viewport {
+      position: sticky;
+      top: var(--nav-height);
+      width: 100%;
+      height: calc(100vh - var(--nav-height));
+      overflow: hidden;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1800px;
+      perspective-origin: 50% 50%;
+    }
+    #book-bg-veil {
+      position: absolute;
+      inset: 0;
+      background: #000000;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    #notebook-container {
+      position: relative;
+      z-index: 1;
+      width: 1366px;
+      height: 768px;
+      flex-shrink: 0;
+      transform-style: preserve-3d;
+      transform-origin: center center;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.9);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .spread-img {
+      position: absolute;
+      inset: 0;
+      width: 1366px;
+      height: 768px;
+      max-width: none;
+      max-height: none;
+      display: block;
+      pointer-events: none;
+      image-rendering: high-quality;
+      -webkit-user-drag: none;
+    }
+    .book-spine-shading {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 51.5%;
+      width: 110px;
+      transform: translateX(-50%);
+      background: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.14) 36%, rgba(0, 0, 0, 0.24) 50%, rgba(0, 0, 0, 0.14) 64%, transparent 100%);
+      pointer-events: none;
+      z-index: 15;
+    }
+    #spread-trace-svg {
+      position: absolute;
+      inset: 0;
+      width: 1366px;
+      height: 768px;
+      pointer-events: none;
+      z-index: 25;
+      overflow: visible;
+    }
+    .grey-trace-node {
+      transition: opacity 0.25s ease;
+    }
+    #cinematic-spotlight {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      isolation: isolate;
+      mix-blend-mode: multiply;
+      z-index: 40;
+      overflow: hidden;
+      border-radius: 12px;
+      opacity: 0.72;
+    }
+    .spot-ambient {
+      position: absolute;
+      inset: 0;
+      background: #232838;
+    }
+    .spot-mover {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 0;
+      height: 0;
+      mix-blend-mode: screen;
+      will-change: transform;
+      pointer-events: none;
+    }
+    .spot-outer {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 680px;
+      height: 540px;
+      transform: translate(-52%, -48%) rotate(-10deg);
+      background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 248, 232, 0.94) 0%, rgba(255, 240, 206, 0.46) 35%, rgba(255, 234, 192, 0.10) 60%, transparent 74%);
+    }
+    .spot-mid {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 430px;
+      height: 350px;
+      transform: translate(-48%, -52%) rotate(-15deg);
+      background: radial-gradient(ellipse 52% 52% at 50% 50%, rgba(255, 253, 244, 0.98) 0%, rgba(255, 247, 224, 0.44) 44%, transparent 76%);
+    }
+    .spot-inner {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 250px;
+      height: 205px;
+      transform: translate(-50%, -50%) rotate(-6deg);
+      background: radial-gradient(ellipse 54% 54% at 50% 50%, rgba(255, 255, 252, 1) 0%, rgba(255, 252, 238, 0.52) 48%, transparent 75%);
+    }
+    .book-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 45;
+      pointer-events: none;
+      border-radius: 12px;
+      box-shadow: inset 0 0 110px rgba(0, 0, 0, 0.56), inset 0 0 42px rgba(0, 0, 0, 0.30);
+      opacity: 0.7;
+    }
+
+    /* Screen 4: Black square grid + interactive ink quote */
     #home-3 {
       position: relative;
+      z-index: 7;
       background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0.72) 85px, #000000 180px);
       overflow: visible;
       pointer-events: auto;
@@ -222,7 +409,58 @@
   <main class="page-sections">
     <section id="home-1" class="screen-section" aria-label="Home 1"></section>
     <section id="home-2" class="screen-section" aria-label="Home 2"></section>
-    <section id="home-3" class="screen-section" aria-label="Home 3">
+    <section id="drum-spotlight" aria-label="About Spread Book">
+      <div class="drum-edge-transition" aria-hidden="true">
+        <div class="drum-edge-blur"></div>
+        <div class="drum-edge-noise"></div>
+      </div>
+      <div class="book-viewport">
+        <div id="book-bg-veil" aria-hidden="true"></div>
+        <div id="notebook-container">
+          <!-- Full Native 1366x768 Spread -->
+          <img class="spread-img" src="./port%20light%20copy.svg" alt="Design ethos & featured work spread" draggable="false" decoding="sync">
+          <div class="book-spine-shading" aria-hidden="true"></div>
+
+          <!-- Progressive Grey Path & Milestone Nodes (follows spotlight) -->
+          <svg id="spread-trace-svg" viewBox="0 0 1366 768" aria-hidden="true">
+            <defs>
+              <mask id="grey-trace-reveal">
+                <path id="grey-trace-mask-path"
+                  d="M 204,164 C 192,265 340,308 474,392 C 555,445 450,485 290,538 C 195,570 118,605 162,652 C 218,708 380,690 485,612 C 588,530 650,360 704,250 C 756,145 815,82 885,74 C 950,68 992,82 1018,88 C 1090,104 1142,165 1174,248 C 1212,345 1235,445 1145,516 C 1105,544 1076,552 1056,552"
+                  stroke="#ffffff" stroke-width="26" stroke-linecap="round" fill="none" />
+              </mask>
+            </defs>
+            <path id="grey-trace-glow" mask="url(#grey-trace-reveal)"
+              d="M 204,164 C 192,265 340,308 474,392 C 555,445 450,485 290,538 C 195,570 118,605 162,652 C 218,708 380,690 485,612 C 588,530 650,360 704,250 C 756,145 815,82 885,74 C 950,68 992,82 1018,88 C 1090,104 1142,165 1174,248 C 1212,345 1235,445 1145,516 C 1105,544 1076,552 1056,552"
+              stroke="#8c929c" stroke-width="5.5" stroke-linecap="round" fill="none" opacity="0.28" />
+            <path id="grey-trace-line" mask="url(#grey-trace-reveal)"
+              d="M 204,164 C 192,265 340,308 474,392 C 555,445 450,485 290,538 C 195,570 118,605 162,652 C 218,708 380,690 485,612 C 588,530 650,360 704,250 C 756,145 815,82 885,74 C 950,68 992,82 1018,88 C 1090,104 1142,165 1174,248 C 1212,345 1235,445 1145,516 C 1105,544 1076,552 1056,552"
+              stroke="#5c626c" stroke-width="2.6" stroke-dasharray="4 7" stroke-linecap="round" fill="none" opacity="0.95" />
+            <circle class="grey-trace-node" cx="204" cy="164" r="5" fill="#737982" opacity="0" />
+            <circle class="grey-trace-node" cx="474" cy="392" r="5" fill="#737982" opacity="0" />
+            <circle class="grey-trace-node" cx="290" cy="538" r="5" fill="#737982" opacity="0" />
+            <circle class="grey-trace-node" cx="1018" cy="88" r="5" fill="#737982" opacity="0" />
+            <circle class="grey-trace-node" cx="1174" cy="248" r="5" fill="#737982" opacity="0" />
+            <circle class="grey-trace-node" cx="1056" cy="552" r="5" fill="#737982" opacity="0" />
+            <circle id="grey-trace-head" cx="204" cy="164" r="5.5" fill="#4f545d" opacity="0" />
+          </svg>
+
+          <!-- Pitch-Black Outside-Spotlight Mask (next page hidden until spotlight hits) -->
+          <div id="cinematic-spotlight" aria-hidden="true">
+            <div class="spot-ambient"></div>
+            <div class="spot-mover" id="spot-mover">
+              <div class="spot-outer"></div>
+              <div class="spot-mid"></div>
+              <div class="spot-inner"></div>
+            </div>
+          </div>
+
+          <!-- Lens Vignette -->
+          <div class="book-vignette" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+    <section id="home-3" class="screen-section" aria-label="Home 4">
       <div class="home3-edge-transition" aria-hidden="true">
         <div class="home3-edge-blur"></div>
         <div class="home3-edge-noise"></div>
@@ -637,6 +875,7 @@
 
     // Creative Code
     import * as THREE from './vendor/three.module.min.js';
+    import { GLTFLoader } from './vendor/jsm/loaders/GLTFLoader.js';
 
 const area = document.querySelector('.tool-canvas-area');
 const scene = new THREE.Scene();
@@ -934,12 +1173,292 @@ controls.onAny((key) => {
   }
 });
 
+// --- Center Rotating 3D Glass Object (Refracts Live TV Room) ---
+const gltfLoader = new GLTFLoader();
+const glassScene = new THREE.Scene();
+const initW = Math.max(1, area.clientWidth);
+const initH = Math.max(1, area.clientHeight);
+const initAspect = initW / initH;
+const glassCamera = new THREE.OrthographicCamera(-initAspect, initAspect, 1, -1, 0.1, 100);
+glassCamera.position.set(0, 0, 10);
+
+const initDpr = Math.min(window.devicePixelRatio, 2);
+const bgTarget = new THREE.WebGLRenderTarget(
+  Math.max(1, Math.floor(initW * initDpr)),
+  Math.max(1, Math.floor(initH * initDpr)),
+  { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }
+);
+
+const bgQuadScene = new THREE.Scene();
+const bgQuadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const bgQuadMat = new THREE.ShaderMaterial({
+  depthTest: false,
+  depthWrite: false,
+  uniforms: {
+    tBg: { value: bgTarget.texture }
+  },
+  vertexShader: `
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: `
+    uniform sampler2D tBg;
+    varying vec2 vUv;
+    void main() {
+      gl_FragColor = texture2D(tBg, vUv);
+    }
+  `
+});
+bgQuadScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bgQuadMat));
+
+const meshVertexShader = `
+  varying vec3 vNormal;
+  varying vec3 vViewDir;
+  varying vec2 vUv;
+  varying vec3 vWorldPos;
+  varying vec4 vScreenPos;
+  void main() {
+    vUv = uv;
+    vec4 worldPos = modelMatrix * vec4(position, 1.0);
+    vWorldPos = worldPos.xyz;
+    vViewDir = normalize(worldPos.xyz - cameraPosition);
+    vNormal = normalize(normalMatrix * normal);
+    vScreenPos = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    gl_Position = vScreenPos;
+  }
+`;
+
+const meshFragmentShader = `
+  uniform sampler2D uBackground;
+  uniform float uIor;
+  uniform float uDispersion;
+  uniform float uRainbowIntensity;
+  uniform vec3 uTint;
+  uniform float uMagnification;
+  uniform vec2 uResolution;
+  uniform float uBgAspect;
+  uniform float uOpacity;
+  varying vec3 vNormal;
+  varying vec3 vViewDir;
+  varying vec3 vWorldPos;
+  varying vec4 vScreenPos;
+
+  const float uReflectivity = 1.0;
+
+  vec2 getCoverUv(vec2 uv, float canvasAspect, float imageAspect) {
+    vec2 result = uv;
+    if (canvasAspect > imageAspect) {
+      float scale = imageAspect / canvasAspect;
+      result.y = (uv.y - 0.5) * scale + 0.5;
+    } else {
+      float scale = canvasAspect / imageAspect;
+      result.x = (uv.x - 0.5) * scale + 0.5;
+    }
+    return result;
+  }
+
+  void main() {
+    vec3 n = normalize(vNormal);
+    vec3 v = normalize(vViewDir);
+    vec3 r = reflect(v, n);
+    vec2 screenUv = (vScreenPos.xy / vScreenPos.w) * 0.5 + 0.5;
+
+    float canvasAspect = uResolution.x / max(1.0, uResolution.y);
+    vec2 coverUv = getCoverUv(screenUv, canvasAspect, uBgAspect);
+
+    vec3 refCol = vec3(0.0);
+    float iors[3];
+    iors[0] = uIor - uDispersion;
+    iors[1] = uIor;
+    iors[2] = uIor + uDispersion;
+
+    for (int i = 0; i < 3; i++) {
+      vec3 rdOut = refract(v, n, 1.0 / iors[i]);
+      if (length(rdOut) == 0.0) rdOut = v;
+
+      vec2 offset = rdOut.xy * uMagnification * (uIor - 0.5) * 0.6;
+      vec2 sampleUv = clamp(coverUv + offset, vec2(0.002), vec2(0.998));
+      refCol[i] = texture2D(uBackground, sampleUv).rgb[i];
+    }
+
+    // Sharp studio highlights
+    float spec1 = pow(max(0.0, dot(r, normalize(vec3(1.0, 2.0, 2.0)))), 120.0) * 10.0;
+    float spec2 = pow(max(0.0, dot(r, normalize(vec3(-2.0, 1.0, 1.0)))), 80.0) * 6.0;
+    float rim = pow(1.0 - max(0.0, dot(n, -v)), 3.0) * 1.5;
+    vec3 lights = (spec1 + spec2) * vec3(1.0) + rim * vec3(0.8, 0.9, 1.0);
+
+    float fresnel = pow(1.0 - max(0.0, dot(n, -v)), 2.0);
+    vec3 rainbowGrad = 0.5 + 0.5 * cos(6.28318 * (vec3(0.0, 0.33, 0.67) + n.z * 1.5 + n.y * 0.5));
+
+    vec3 col = refCol * uTint;
+    col += lights * uReflectivity * 2.0;
+    col += fresnel * rainbowGrad * uReflectivity * 4.0 * uRainbowIntensity;
+
+    float internalGlow = pow(1.0 - abs(dot(n, v)), 1.5);
+    col += rainbowGrad * internalGlow * uRainbowIntensity * 0.5;
+
+    col = pow(col, vec3(0.95));
+    gl_FragColor = vec4(col * 1.1, uOpacity);
+  }
+`;
+
+const glassMaterial = new THREE.ShaderMaterial({
+  vertexShader: meshVertexShader,
+  fragmentShader: meshFragmentShader,
+  transparent: true,
+  uniforms: {
+    uBackground: { value: bgTarget.texture },
+    uIor: { value: 1.55 },
+    uDispersion: { value: 0.0 },
+    uRainbowIntensity: { value: 0.0 },
+    uTint: { value: new THREE.Color('#D5D3D3') },
+    uMagnification: { value: 1.9 },
+    uBgAspect: { value: initAspect },
+    uResolution: { value: new THREE.Vector2(initW * initDpr, initH * initDpr) },
+    uOpacity: { value: 0.0 }
+  }
+});
+
+const centerModelGroup = new THREE.Group();
+centerModelGroup.position.set(0, -0.05, 0);
+glassScene.add(centerModelGroup);
+
+let glassRotX = 0;
+let glassRotY = 55;
+let modelBaseScale = 1.0;
+
+// Cursor press & drag rotation state for Screen 2 center 3D model
+const BASE_ROT_SPEED_DEG = 36; // 0.6 deg/frame @ 60fps (rotationSpeed = 0.3)
+let glassVelY = BASE_ROT_SPEED_DEG;
+let isDraggingModel = false;
+let activePointerId = null;
+let lastPointerX = 0;
+let lastPointerY = 0;
+let lastDragMoveTime = 0;
+const raycaster = new THREE.Raycaster();
+const pointerNdc = new THREE.Vector2();
+const home2El = document.getElementById('home-2');
+
+function isPointerOverModel(clientX, clientY) {
+  if (centerModelGroup.children.length === 0 || glassMaterial.uniforms.uOpacity.value <= 0.1) return false;
+  const rect = renderer.domElement.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return false;
+  pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+  pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(pointerNdc, glassCamera);
+  if (raycaster.intersectObject(centerModelGroup, true).length > 0) return true;
+  // Fallback soft circular hit zone around object center so gaps in mesh still grab smoothly
+  const aspect = rect.width / rect.height;
+  const vx = pointerNdc.x * aspect;
+  const vy = pointerNdc.y - centerModelGroup.position.y;
+  const hitR = 0.68 * centerModelGroup.scale.x;
+  return (vx * vx + vy * vy) <= (hitR * hitR);
+}
+
+if (home2El) {
+  home2El.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    if (!isPointerOverModel(e.clientX, e.clientY)) return;
+    isDraggingModel = true;
+    activePointerId = e.pointerId;
+    lastPointerX = e.clientX;
+    lastPointerY = e.clientY;
+    lastDragMoveTime = performance.now();
+    glassVelY = 0;
+    home2El.style.cursor = 'grabbing';
+    try { home2El.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+
+  home2El.addEventListener('pointermove', (e) => {
+    if (isDraggingModel && e.pointerId === activePointerId) {
+      const nowMs = performance.now();
+      const dt = Math.max(0.004, (nowMs - lastDragMoveTime) / 1000);
+      const dx = e.clientX - lastPointerX;
+      const dy = e.clientY - lastPointerY;
+      const dim = Math.max(240, Math.min(area.clientWidth, area.clientHeight));
+      const degPerPx = 280 / dim;
+
+      const dYaw = dx * degPerPx;
+      const dPitch = dy * degPerPx;
+      glassRotY = (glassRotY + dYaw) % 360;
+      glassRotX = Math.max(-65, Math.min(65, glassRotX + dPitch));
+      glassVelY = Math.max(-720, Math.min(720, dYaw / dt));
+
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+      lastDragMoveTime = nowMs;
+      return;
+    }
+    home2El.style.cursor = isPointerOverModel(e.clientX, e.clientY) ? 'grab' : '';
+  });
+
+  const endModelDrag = (e) => {
+    if (!isDraggingModel || e.pointerId !== activePointerId) return;
+    isDraggingModel = false;
+    activePointerId = null;
+    if (performance.now() - lastDragMoveTime > 80) {
+      glassVelY = BASE_ROT_SPEED_DEG;
+    }
+    home2El.style.cursor = isPointerOverModel(e.clientX, e.clientY) ? 'grab' : '';
+    try { home2El.releasePointerCapture(e.pointerId); } catch (_) {}
+  };
+
+  home2El.addEventListener('pointerup', endModelDrag);
+  home2El.addEventListener('pointercancel', endModelDrag);
+  home2El.addEventListener('pointerleave', () => {
+    if (!isDraggingModel) home2El.style.cursor = '';
+  });
+}
+
+gltfLoader.load('./image-to-3d-ec9db.glb', (gltf) => {
+  const mesh = gltf.scene || gltf;
+  mesh.traverse((child) => {
+    if (child.isMesh) {
+      if (child.geometry && !child.geometry.attributes.normal) {
+        child.geometry.computeVertexNormals();
+      }
+      child.material = glassMaterial;
+    }
+  });
+
+  const box = new THREE.Box3().setFromObject(mesh);
+  const center = box.getCenter(new THREE.Vector3());
+  const size = box.getSize(new THREE.Vector3());
+  const maxDim = Math.max(size.x, size.y, size.z) || 1;
+  modelBaseScale = 1.35 / maxDim;
+
+  mesh.position.sub(center.clone().multiplyScalar(modelBaseScale));
+  mesh.scale.setScalar(modelBaseScale);
+  centerModelGroup.add(mesh);
+  updateGlassScale();
+});
+
+function updateGlassScale() {
+  const aspect = Math.max(0.1, area.clientWidth / Math.max(1, area.clientHeight));
+  const responsiveFit = Math.min(1.0, aspect * 0.88);
+  centerModelGroup.scale.setScalar(responsiveFit);
+}
+
 // --- Animation ---
 const clock = new THREE.Clock();
+let prevTime = 0;
+const drumPauseEl = document.getElementById('drum-spotlight') || document.getElementById('home-3');
 
 function animate() {
   requestAnimationFrame(animate);
+
+  // Skip TV Room WebGL rendering while Screen 3 or below completely covers the viewport
+  if (drumPauseEl && drumPauseEl.getBoundingClientRect().top <= 0) {
+    clock.getDelta();
+    return;
+  }
+
   const elapsed = clock.getElapsedTime();
+  const delta = Math.min(0.1, Math.max(0.001, elapsed - prevTime));
+  prevTime = elapsed;
   const now = Date.now();
 
   if (controls.get('playing')) {
@@ -985,15 +1504,52 @@ function animate() {
     });
   }
 
-  renderer.render(scene, camera);
+  // Rotate center glass object: cursor-driven while pressed, constant base speed otherwise
+  if (!isDraggingModel) {
+    glassVelY += (BASE_ROT_SPEED_DEG - glassVelY) * Math.min(1, delta * 5.0);
+    glassRotY = (glassRotY + glassVelY * delta) % 360;
+    glassRotX *= Math.pow(0.92, delta * 60);
+    if (Math.abs(glassRotX) < 0.05) glassRotX = 0;
+  }
+  centerModelGroup.rotation.set(glassRotX * Math.PI / 180, glassRotY * Math.PI / 180, 0);
+  const vh = Math.max(1, window.innerHeight);
+  const revealP = Math.min(1, Math.max(0, window.scrollY / (vh * 0.85)));
+  const glassOpacity = revealP * revealP * (3 - 2 * revealP);
+  glassMaterial.uniforms.uOpacity.value = glassOpacity;
+
+  if (centerModelGroup.children.length > 0 && glassOpacity > 0.005) {
+    renderer.setRenderTarget(bgTarget);
+    renderer.clear();
+    renderer.render(scene, camera);
+    renderer.setRenderTarget(null);
+
+    renderer.autoClear = false;
+    renderer.clear();
+    renderer.render(bgQuadScene, bgQuadCamera);
+    renderer.clearDepth();
+    renderer.render(glassScene, glassCamera);
+    renderer.autoClear = true;
+  } else {
+    renderer.render(scene, camera);
+  }
 }
 
 window.addEventListener('resize', () => {
-  const w = area.clientWidth;
-  const h = area.clientHeight;
+  const w = Math.max(1, area.clientWidth);
+  const h = Math.max(1, area.clientHeight);
+  const dpr = renderer.getPixelRatio();
   renderer.setSize(w, h);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
+
+  bgTarget.setSize(Math.max(1, Math.floor(w * dpr)), Math.max(1, Math.floor(h * dpr)));
+  const aspect = w / h;
+  glassCamera.left = -aspect;
+  glassCamera.right = aspect;
+  glassCamera.updateProjectionMatrix();
+  glassMaterial.uniforms.uBgAspect.value = aspect;
+  glassMaterial.uniforms.uResolution.value.set(w * dpr, h * dpr);
+  updateGlassScale();
 });
 
 animate();
@@ -1412,9 +1968,9 @@ animate();
 
       requestAnimationFrame(draw);
 
-      // Local procedural fine CRT grain for the Screen 2 -> Screen 3 top border bridge
-      var noiseEl = document.querySelector('#home-3 .home3-edge-noise');
-      if (noiseEl) {
+      // Local procedural fine CRT grain for section top border transitions
+      var noiseEls = document.querySelectorAll('.drum-edge-noise, .home3-edge-noise');
+      if (noiseEls.length) {
         var nc = document.createElement('canvas');
         nc.width = 192;
         nc.height = 192;
@@ -1426,11 +1982,218 @@ animate();
           d[k] = v;
           d[k + 1] = v;
           d[k + 2] = v;
-          d[k + 3] = Math.random() > 0.3 ? 110 : 24;
+          d[k + 3] = Math.random() > 0.28 ? 115 : 22;
         }
         nctx.putImageData(img, 0, 0);
-        noiseEl.style.backgroundImage = 'url(' + nc.toDataURL('image/png') + ')';
+        var noiseDataUrl = 'url(' + nc.toDataURL('image/png') + ')';
+        for (var ne = 0; ne < noiseEls.length; ne++) {
+          noiseEls[ne].style.backgroundImage = noiseDataUrl;
+        }
       }
+    })();
+  </script>
+
+  <script>
+    // Screen 3: 3D Book Opening + Scroll-Driven Spotlight & Camera Tracking (bajkamalsingh.me style)
+    (function() {
+      var sectionEl = document.getElementById('drum-spotlight');
+      var viewportEl = document.querySelector('#drum-spotlight .book-viewport');
+      var bgVeilEl = document.getElementById('book-bg-veil');
+      var bookEl = document.getElementById('notebook-container');
+      var spotEl = document.getElementById('cinematic-spotlight');
+      var spotMoverEl = document.getElementById('spot-mover');
+      var maskPathEl = document.getElementById('grey-trace-mask-path');
+      var headDotEl = document.getElementById('grey-trace-head');
+      var nodeDots = document.querySelectorAll('#spread-trace-svg .grey-trace-node');
+      var vignetteEl = document.querySelector('#drum-spotlight .book-vignette');
+      if (!sectionEl || !viewportEl || !bookEl || !spotEl || !spotMoverEl || !maskPathEl) return;
+
+      var BOOK_W = 1366;
+      var BOOK_H = 768;
+
+      function clamp01(v) { return Math.min(1, Math.max(0, v)); }
+      function lerp(a, b, t) { return a + (b - a) * t; }
+      function easeInOut(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+      function easeOutPower2(t) { return 1 - Math.pow(1 - t, 2); }
+      function dampFactor(speed, dt) { return 1 - Math.exp(-speed * dt); }
+
+      // Compute exact arc-length fractions for milestone nodes so the grey line tip
+      // reaches every dot in lockstep with the spotlight, matching bajkamalsingh.me
+      var totalPathLen = maskPathEl.getTotalLength();
+      maskPathEl.style.strokeDasharray = String(totalPathLen);
+      maskPathEl.style.strokeDashoffset = String(totalPathLen);
+
+      var NODE_PTS = [
+        [204, 164],
+        [474, 392],
+        [290, 538],
+        [1018, 88],
+        [1174, 248],
+        [1056, 552]
+      ];
+      var nodeFracs = [];
+      (function computeNodeFractions() {
+        var samples = [];
+        var NS = 1000;
+        for (var i = 0; i <= NS; i++) {
+          var l = (i / NS) * totalPathLen;
+          var pt = maskPathEl.getPointAtLength(l);
+          samples.push({ l: l, x: pt.x, y: pt.y });
+        }
+        var searchIdx = 0;
+        for (var n = 0; n < NODE_PTS.length; n++) {
+          var tx = NODE_PTS[n][0], ty = NODE_PTS[n][1];
+          var bestD = Infinity, bestI = searchIdx;
+          for (var j = searchIdx; j < samples.length; j++) {
+            var dx = samples[j].x - tx, dy = samples[j].y - ty;
+            var d = dx * dx + dy * dy;
+            if (d < bestD) { bestD = d; bestI = j; }
+          }
+          searchIdx = bestI;
+          nodeFracs.push(samples[bestI].l / totalPathLen);
+        }
+      })();
+
+      // Scroll stops matching bajkamalsingh.me pacing:
+      // 0.00 -> 0.16: Already-open spread tilts in from distance (scale 0.58, rotX 32 -> settle)
+      // 0.16 -> 0.86: Spotlight focuses section-by-section (other page pitch-dark until hit)
+      //               while grey trace line draws synchronously toward each node
+      // 0.86 -> 1.00: Final hold on Beat 4 then dissolve to black before Screen 4
+      var STOPS = [
+        { p: 0.16, spotX: 21.5, spotY: 24.5, pathFrac: 0.03,            rotX: 7, rotY: -3 }, // Beat 1: Finding ways to make a difference
+        { p: 0.34, spotX: 31.0, spotY: 48.0, pathFrac: nodeFracs[1],    rotX: 5, rotY: -1 }, // Mid-curve node & paragraph tail
+        { p: 0.48, spotX: 26.0, spotY: 73.5, pathFrac: nodeFracs[2],    rotX: 4, rotY: -1 }, // Beat 2: Believing in learning from everything
+        { p: 0.68, spotX: 71.0, spotY: 29.0, pathFrac: nodeFracs[3],    rotX: 6, rotY: 3  }, // Beat 3: Featured on : + clock
+        { p: 0.84, spotX: 86.0, spotY: 46.5, pathFrac: nodeFracs[4],    rotX: 5, rotY: 4  }, // Beat 4: Sticky note "DESIGN FOR HANDS, NOT SHELVES"
+        { p: 0.91, spotX: 82.0, spotY: 58.0, pathFrac: 1.0,             rotX: 4, rotY: 2  }  // Line finishes at final dot
+      ];
+
+      function sampleStops(p) {
+        if (p <= STOPS[0].p) return STOPS[0];
+        var last = STOPS[STOPS.length - 1];
+        if (p >= last.p) return last;
+        for (var i = 0; i < STOPS.length - 1; i++) {
+          var a = STOPS[i];
+          var b = STOPS[i + 1];
+          if (p >= a.p && p <= b.p) {
+            var u = easeInOut((p - a.p) / Math.max(0.0001, b.p - a.p));
+            return {
+              spotX: lerp(a.spotX, b.spotX, u),
+              spotY: lerp(a.spotY, b.spotY, u),
+              pathFrac: lerp(a.pathFrac, b.pathFrac, u),
+              rotX: lerp(a.rotX, b.rotX, u),
+              rotY: lerp(a.rotY, b.rotY, u)
+            };
+          }
+        }
+        return last;
+      }
+
+      var curP = 0;
+      var curSpotX = 21.5;
+      var curSpotY = 24.5;
+      var curPathFrac = 0;
+      var camPxX = 0;
+      var camPxY = 64;
+      var lastTime = performance.now();
+
+      function updateBook(now) {
+        requestAnimationFrame(updateBook);
+
+        var rect = sectionEl.getBoundingClientRect();
+        if (rect.bottom < -160 || rect.top > window.innerHeight + 160) {
+          lastTime = now;
+          return;
+        }
+
+        var dt = Math.min(0.05, Math.max(0.001, (now - lastTime) * 0.001));
+        lastTime = now;
+
+        var vw = viewportEl.clientWidth || window.innerWidth;
+        var vh = viewportEl.clientHeight || (window.innerHeight - 64);
+        var fitScale = Math.min((vw * 0.90) / BOOK_W, (vh * 0.86) / BOOK_H);
+
+        var maxScroll = Math.max(1, sectionEl.offsetHeight - window.innerHeight);
+        var targetP = clamp01(-rect.top / maxScroll);
+        curP += (targetP - curP) * dampFactor(9.0, dt);
+
+        var isDesktop = vw > 768;
+        var openZoom = isDesktop ? 1.48 : 1.18;
+
+        // Entry phase (0.00 -> 0.16): already-open spread tilts & glides in (bajkamalsingh.me exact feel)
+        var entryT = easeInOut(clamp01(curP / 0.16));
+        var entryPushZoom = easeInOut(clamp01((curP - 0.04) / 0.16));
+        // Outro blackout dissolve (0.91 -> 1.00) into Screen 4 black canvas
+        var submergeT = easeInOut(clamp01((curP - 0.91) / 0.09));
+
+        var zoom = lerp(0.58, openZoom, entryPushZoom);
+        var totalScale = fitScale * lerp(zoom, zoom * 0.94, submergeT);
+
+        // Spotlight + grey path state
+        var beat = sampleStops(curP);
+        var followEase = dampFactor(8.2, dt);
+        curSpotX += (beat.spotX - curSpotX) * followEase;
+        curSpotY += (beat.spotY - curSpotY) * followEase;
+
+        var targetPathFrac = curP < 0.08 ? 0 : lerp(0.02, beat.pathFrac, clamp01((curP - 0.08) / 0.08));
+        curPathFrac += (targetPathFrac - curPathFrac) * followEase;
+
+        // Draw progressive grey dotted line & position leading pen dot
+        var drawnLen = clamp01(curPathFrac) * totalPathLen;
+        maskPathEl.style.strokeDashoffset = (totalPathLen - drawnLen).toFixed(2);
+        var tipPt = maskPathEl.getPointAtLength(drawnLen);
+        headDotEl.setAttribute('cx', tipPt.x.toFixed(1));
+        headDotEl.setAttribute('cy', tipPt.y.toFixed(1));
+        headDotEl.setAttribute('opacity', curPathFrac > 0.01 && curPathFrac < 0.99 ? '0.9' : '0');
+
+        for (var i = 0; i < nodeDots.length; i++) {
+          nodeDots[i].setAttribute('opacity', curPathFrac >= nodeFracs[i] - 0.008 ? '0.92' : '0');
+        }
+
+        // Camera pans smoothly to keep illuminated spot centered once zoomed in
+        var panStrength = entryPushZoom * (1 - submergeT * 0.4);
+        var targetCamX = ((50 - curSpotX) / 100) * BOOK_W * totalScale * 0.64 * panStrength;
+        var entryOffsetY = lerp(74, 0, easeOutPower2(entryT));
+        var panOffsetY = ((50 - curSpotY) / 100) * BOOK_H * totalScale * 0.56 * panStrength;
+        var targetCamY = entryOffsetY + panOffsetY;
+
+        var camEase = dampFactor(6.8, dt);
+        camPxX += (targetCamX - camPxX) * camEase;
+        camPxY += (targetCamY - camPxY) * camEase;
+
+        // 3D book orientation (starts tilted steep like floating desk spread, settles gently)
+        var tiltX = lerp(32, beat.rotX, entryT);
+        var tiltY = lerp(-8, beat.rotY, entryT);
+        var tiltZ = lerp(3, 0, entryT);
+
+        var bookOpacity = lerp(lerp(0.56, 1.0, easeOutPower2(clamp01(curP / 0.08))), 0.0, submergeT);
+        if (bgVeilEl) bgVeilEl.style.opacity = clamp01((curP - 0.01) / 0.07).toFixed(3);
+
+        // Reference-matched film ambient dim outside the spotlight (subtle page visibility around beam)
+        var spotOpacity = lerp(0.78, 0.92, clamp01(curP / 0.14));
+        var spotTight = lerp(lerp(1.18, 1.0, entryT), 0.85, submergeT);
+
+        // Subtle blend of focus coordinates with path tip for magnetic flow
+        var finalSpotX = lerp(curSpotX, (tipPt.x / BOOK_W) * 100, 0.22);
+        var finalSpotY = lerp(curSpotY, (tipPt.y / BOOK_H) * 100, 0.22);
+
+        spotMoverEl.style.transform =
+          'translate3d(' + ((finalSpotX / 100) * BOOK_W).toFixed(2) + 'px, ' + ((finalSpotY / 100) * BOOK_H).toFixed(2) + 'px, 0) ' +
+          'scale(' + spotTight.toFixed(4) + ')';
+
+        spotEl.style.opacity = spotOpacity.toFixed(3);
+        if (vignetteEl) vignetteEl.style.opacity = lerp(0.45, 0.72, clamp01(entryT)).toFixed(3);
+
+        bookEl.style.opacity = bookOpacity.toFixed(3);
+        bookEl.style.transform =
+          'translate3d(' + camPxX.toFixed(2) + 'px, ' + camPxY.toFixed(2) + 'px, 0) ' +
+          'rotateX(' + tiltX.toFixed(2) + 'deg) ' +
+          'rotateY(' + tiltY.toFixed(2) + 'deg) ' +
+          'rotateZ(' + tiltZ.toFixed(2) + 'deg) ' +
+          'scale(' + totalScale.toFixed(5) + ')';
+      }
+
+      requestAnimationFrame(updateBook);
     })();
   </script>
 </body>
