@@ -120,10 +120,26 @@
       cursor: pointer;
       will-change: transform;
     }
+    .logo-deep-glow {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 260%;
+      height: 260%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.24) 0%, rgba(220, 232, 255, 0.11) 24%, rgba(175, 205, 255, 0.04) 48%, transparent 68%);
+      filter: blur(20px);
+      pointer-events: none;
+      z-index: 0;
+    }
     #brand-logo svg {
+      position: relative;
+      z-index: 1;
       display: block;
       width: 100%;
       height: 100%;
+      filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.50)) drop-shadow(0 0 32px rgba(215, 230, 255, 0.28)) drop-shadow(0 0 68px rgba(175, 205, 255, 0.16));
     }
 
     /* Scrollable page sections (easy to extend below #home-3) */
@@ -148,39 +164,21 @@
       position: relative;
       width: 100%;
       height: 520vh;
-      background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0.72) 130px, #000000 260px);
+      background: #000000;
       overflow: visible;
       pointer-events: auto;
       z-index: 6;
     }
-    .drum-edge-transition {
+    .drum-edge-line {
       position: absolute;
-      top: -150px;
+      top: 0;
       left: 0;
       right: 0;
-      height: 320px;
+      height: 1px;
       pointer-events: none;
-      z-index: 2;
-      overflow: hidden;
-    }
-    .drum-edge-blur {
-      position: absolute;
-      inset: 0;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.55) 28%, rgba(0, 0, 0, 1) 50%, rgba(0, 0, 0, 0.45) 78%, transparent 100%);
-      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.55) 28%, rgba(0, 0, 0, 1) 50%, rgba(0, 0, 0, 0.45) 78%, transparent 100%);
-    }
-    .drum-edge-noise {
-      position: absolute;
-      inset: -32px;
-      opacity: 0.42;
-      mix-blend-mode: screen;
-      background-repeat: repeat;
-      background-size: 192px 192px;
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.78) 28%, rgba(0, 0, 0, 1) 50%, rgba(0, 0, 0, 0.5) 76%, transparent 100%);
-      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.78) 28%, rgba(0, 0, 0, 1) 50%, rgba(0, 0, 0, 0.5) 76%, transparent 100%);
-      animation: home3EdgeGrain 0.32s steps(4) infinite;
+      z-index: 15;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.78) 20%, rgba(255, 255, 255, 0.94) 50%, rgba(255, 255, 255, 0.78) 80%, rgba(255, 255, 255, 0.14) 100%);
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.45), 0 0 22px rgba(220, 234, 255, 0.22);
     }
     .book-viewport {
       position: sticky;
@@ -188,37 +186,49 @@
       width: 100%;
       height: calc(100vh - var(--nav-height));
       overflow: hidden;
-      background: transparent;
+      background: #000000;
       display: flex;
       align-items: center;
       justify-content: center;
       perspective: 1800px;
       perspective-origin: 50% 50%;
     }
-    #book-bg-veil {
+    .drum-grid {
       position: absolute;
       inset: 0;
-      background: #000000;
-      opacity: 0;
-      pointer-events: none;
       z-index: 0;
+      pointer-events: none;
+      opacity: 0.78;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.2) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.2) 1px, transparent 1px);
+      background-size: clamp(64px, 5.26vw, 101px) clamp(64px, 5.26vw, 101px);
+      background-position: center top;
+    }
+    .book-viewport-bloom {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(ellipse 68% 58% at 50% 50%, rgba(205, 222, 255, 0.085) 0%, rgba(135, 160, 210, 0.032) 48%, transparent 82%);
     }
     #notebook-container {
       position: relative;
-      z-index: 1;
+      z-index: 2;
       width: 1366px;
       height: 768px;
       flex-shrink: 0;
-      transform-style: preserve-3d;
+      transform-style: flat;
       transform-origin: center center;
       border-radius: 12px;
       overflow: hidden;
       background: #ffffff;
-      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.9);
+      box-shadow: 0 0 64px rgba(255, 250, 242, 0.10), 0 0 150px rgba(195, 218, 255, 0.065), 0 40px 100px rgba(0, 0, 0, 0.9);
       user-select: none;
       -webkit-user-select: none;
     }
-    .spread-img {
+    .spread-img,
+    .spread-canvas {
       position: absolute;
       inset: 0;
       width: 1366px;
@@ -227,8 +237,11 @@
       max-height: none;
       display: block;
       pointer-events: none;
-      image-rendering: high-quality;
       -webkit-user-drag: none;
+    }
+    .spread-img-blur {
+      filter: blur(5.5px) brightness(0.58);
+      transform: scale(1.015);
     }
     .book-spine-shading {
       position: absolute;
@@ -240,6 +253,28 @@
       background: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.14) 36%, rgba(0, 0, 0, 0.24) 50%, rgba(0, 0, 0, 0.14) 64%, transparent 100%);
       pointer-events: none;
       z-index: 15;
+    }
+    #focus-lens-mask {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 780px;
+      height: 610px;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 25;
+      will-change: transform;
+      -webkit-mask-image: radial-gradient(ellipse 48% 48% at 50% 50%, #000 0%, #000 44%, rgba(0, 0, 0, 0.85) 60%, rgba(0, 0, 0, 0.28) 78%, transparent 95%);
+      mask-image: radial-gradient(ellipse 48% 48% at 50% 50%, #000 0%, #000 44%, rgba(0, 0, 0, 0.85) 60%, rgba(0, 0, 0, 0.28) 78%, transparent 95%);
+    }
+    #focus-lens-inner {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1366px;
+      height: 768px;
+      background: #ffffff;
+      will-change: transform;
     }
     #spread-trace-svg {
       position: absolute;
@@ -257,54 +292,22 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      isolation: isolate;
-      mix-blend-mode: multiply;
       z-index: 40;
       overflow: hidden;
       border-radius: 12px;
-      opacity: 0.72;
+      opacity: 0.78;
     }
-    .spot-ambient {
-      position: absolute;
-      inset: 0;
-      background: #232838;
-    }
-    .spot-mover {
+    .spot-curtain-mover {
       position: absolute;
       left: 0;
       top: 0;
-      width: 0;
-      height: 0;
-      mix-blend-mode: screen;
+      width: 3000px;
+      height: 2000px;
+      margin-left: -1500px;
+      margin-top: -1000px;
       will-change: transform;
       pointer-events: none;
-    }
-    .spot-outer {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 680px;
-      height: 540px;
-      transform: translate(-52%, -48%) rotate(-10deg);
-      background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 248, 232, 0.94) 0%, rgba(255, 240, 206, 0.46) 35%, rgba(255, 234, 192, 0.10) 60%, transparent 74%);
-    }
-    .spot-mid {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 430px;
-      height: 350px;
-      transform: translate(-48%, -52%) rotate(-15deg);
-      background: radial-gradient(ellipse 52% 52% at 50% 50%, rgba(255, 253, 244, 0.98) 0%, rgba(255, 247, 224, 0.44) 44%, transparent 76%);
-    }
-    .spot-inner {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 250px;
-      height: 205px;
-      transform: translate(-50%, -50%) rotate(-6deg);
-      background: radial-gradient(ellipse 54% 54% at 50% 50%, rgba(255, 255, 252, 1) 0%, rgba(255, 252, 238, 0.52) 48%, transparent 75%);
+      background: radial-gradient(ellipse 420px 330px at 50% 50%, rgba(12, 16, 26, 0.13) 0%, rgba(12, 16, 26, 0.17) 46%, rgba(14, 19, 32, 0.42) 75%, rgba(10, 14, 24, 0.68) 100%);
     }
     .book-vignette {
       position: absolute;
@@ -312,52 +315,32 @@
       z-index: 45;
       pointer-events: none;
       border-radius: 12px;
-      box-shadow: inset 0 0 110px rgba(0, 0, 0, 0.56), inset 0 0 42px rgba(0, 0, 0, 0.30);
-      opacity: 0.7;
+      box-shadow: inset 0 0 95px rgba(0, 0, 0, 0.5), inset 0 0 36px rgba(0, 0, 0, 0.26);
+      opacity: 0.55;
     }
 
     /* Screen 4: Black square grid + interactive ink quote */
     #home-3 {
       position: relative;
       z-index: 7;
-      background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0.72) 85px, #000000 180px);
+      background: #000000;
       overflow: visible;
       pointer-events: auto;
     }
-    .home3-edge-transition {
+    .home3-edge-line {
       position: absolute;
-      top: -130px;
+      top: 0;
       left: 0;
       right: 0;
-      height: 280px;
+      height: 1px;
       pointer-events: none;
-      z-index: 2;
-      overflow: hidden;
-    }
-    .home3-edge-blur {
-      position: absolute;
-      inset: 0;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.65) 35%, rgba(0, 0, 0, 1) 52%, rgba(0, 0, 0, 0.45) 78%, transparent 100%);
-      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.65) 35%, rgba(0, 0, 0, 1) 52%, rgba(0, 0, 0, 0.45) 78%, transparent 100%);
-    }
-    .home3-edge-noise {
-      position: absolute;
-      inset: -32px;
-      opacity: 0.38;
-      background-repeat: repeat;
-      background-size: 192px 192px;
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.75) 30%, rgba(0, 0, 0, 1) 50%, rgba(0, 0, 0, 0.5) 76%, transparent 100%);
-      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.75) 30%, rgba(0, 0, 0, 1) 50%, rgba(0, 0, 0, 0.5) 76%, transparent 100%);
-      animation: home3EdgeGrain 0.32s steps(4) infinite;
-    }
-    @keyframes home3EdgeGrain {
-      0% { transform: translate3d(0, 0, 0); }
-      25% { transform: translate3d(-12px, 6px, 0); }
-      50% { transform: translate3d(8px, -10px, 0); }
-      75% { transform: translate3d(-6px, -4px, 0); }
-      100% { transform: translate3d(10px, 8px, 0); }
+      z-index: 15;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.85) 18%, rgba(255, 255, 255, 1) 50%, rgba(255, 255, 255, 0.85) 82%, rgba(255, 255, 255, 0.14) 100%);
+      box-shadow:
+        0 0 8px rgba(255, 255, 255, 0.82),
+        0 0 24px rgba(225, 238, 255, 0.52),
+        0 0 58px rgba(185, 212, 255, 0.30),
+        0 0 110px rgba(155, 190, 255, 0.16);
     }
     .home3-grid {
       position: absolute;
@@ -370,8 +353,6 @@
         linear-gradient(to bottom, rgba(255, 255, 255, 0.2) 1px, transparent 1px);
       background-size: clamp(64px, 5.26vw, 101px) clamp(64px, 5.26vw, 101px);
       background-position: center top;
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0px, rgba(0, 0, 0, 0.35) 95px, #000000 200px);
-      mask-image: linear-gradient(to bottom, transparent 0px, rgba(0, 0, 0, 0.35) 95px, #000000 200px);
       will-change: opacity;
     }
     #home3-ink-canvas {
@@ -401,6 +382,7 @@
   </header>
 
   <a href="#home-2" id="brand-logo" aria-label="Home">
+    <span class="logo-deep-glow" aria-hidden="true"></span>
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 149.6289 183.0565" aria-hidden="true">
       <path d="M82.1864,108.607l-9.9661,74.4494-16.4722-2.0874,7.6883-58.1448-17.1535,22.4455-13.2274-9.6372,15.0327-20.7709-40.6515,20.2634-7.4366-14.8245,49.6041-24.9052-35.687-6.5268,2.8493-16.2443,32.3597,5.5545-31.8334-29.501,11.2326-12.1319,33.4053,30.7373c2.6904,2.4599,4.8925,4.6931,8.0743,7.1577L79.9998,0l16.212,2.1431-1.2802,10.2098-6.3029,48.032,17.1234-22.7316,13.2602,9.7799-15.0699,20.7052,38.3292-18.9516,7.3573,14.8143-47.3157,23.7449,35.738,6.4399-2.8824,16.3162-32.3079-5.6654,28.5069,26.3794,7.8517,7.4526-9.8063,10.7765c-.2349.2581-.9597,1.0244-1.26.8481l-1.2906-.758-6.0579-5.5082-38.6184-35.42Z" fill="#fff"/>
     </svg>
@@ -410,49 +392,52 @@
     <section id="home-1" class="screen-section" aria-label="Home 1"></section>
     <section id="home-2" class="screen-section" aria-label="Home 2"></section>
     <section id="drum-spotlight" aria-label="About Spread Book">
-      <div class="drum-edge-transition" aria-hidden="true">
-        <div class="drum-edge-blur"></div>
-        <div class="drum-edge-noise"></div>
-      </div>
+      <div class="drum-edge-line" aria-hidden="true"></div>
       <div class="book-viewport">
-        <div id="book-bg-veil" aria-hidden="true"></div>
+        <div class="drum-grid" aria-hidden="true"></div>
+        <div class="book-viewport-bloom" aria-hidden="true"></div>
         <div id="notebook-container">
-          <!-- Full Native 1366x768 Spread -->
-          <img class="spread-img" src="./port%20light%20copy.svg" alt="Design ethos & featured work spread" draggable="false" decoding="sync">
+          <!-- Pre-baked Blur Surroundings Layer (Canvas baked once on load for 120fps) -->
+          <img class="spread-img spread-img-blur" id="spread-img-blur" src="./port%20light%20svgff-02finall.svg" alt="" draggable="false" decoding="async" aria-hidden="true">
+          <canvas class="spread-canvas" id="spread-blur-canvas" width="910" height="512" aria-hidden="true" style="display:none;"></canvas>
           <div class="book-spine-shading" aria-hidden="true"></div>
 
-          <!-- Progressive Grey Path & Milestone Nodes (follows spotlight) -->
-          <svg id="spread-trace-svg" viewBox="0 0 1366 768" aria-hidden="true">
-            <defs>
-              <mask id="grey-trace-reveal">
-                <path id="grey-trace-mask-path"
-                  d="M 204,164 C 192,265 340,308 474,392 C 555,445 450,485 290,538 C 195,570 118,605 162,652 C 218,708 380,690 485,612 C 588,530 650,360 704,250 C 756,145 815,82 885,74 C 950,68 992,82 1018,88 C 1090,104 1142,165 1174,248 C 1212,345 1235,445 1145,516 C 1105,544 1076,552 1056,552"
-                  stroke="#ffffff" stroke-width="26" stroke-linecap="round" fill="none" />
-              </mask>
-            </defs>
-            <path id="grey-trace-glow" mask="url(#grey-trace-reveal)"
-              d="M 204,164 C 192,265 340,308 474,392 C 555,445 450,485 290,538 C 195,570 118,605 162,652 C 218,708 380,690 485,612 C 588,530 650,360 704,250 C 756,145 815,82 885,74 C 950,68 992,82 1018,88 C 1090,104 1142,165 1174,248 C 1212,345 1235,445 1145,516 C 1105,544 1076,552 1056,552"
-              stroke="#8c929c" stroke-width="5.5" stroke-linecap="round" fill="none" opacity="0.28" />
-            <path id="grey-trace-line" mask="url(#grey-trace-reveal)"
-              d="M 204,164 C 192,265 340,308 474,392 C 555,445 450,485 290,538 C 195,570 118,605 162,652 C 218,708 380,690 485,612 C 588,530 650,360 704,250 C 756,145 815,82 885,74 C 950,68 992,82 1018,88 C 1090,104 1142,165 1174,248 C 1212,345 1235,445 1145,516 C 1105,544 1076,552 1056,552"
-              stroke="#5c626c" stroke-width="2.6" stroke-dasharray="4 7" stroke-linecap="round" fill="none" opacity="0.95" />
-            <circle class="grey-trace-node" cx="204" cy="164" r="5" fill="#737982" opacity="0" />
-            <circle class="grey-trace-node" cx="474" cy="392" r="5" fill="#737982" opacity="0" />
-            <circle class="grey-trace-node" cx="290" cy="538" r="5" fill="#737982" opacity="0" />
-            <circle class="grey-trace-node" cx="1018" cy="88" r="5" fill="#737982" opacity="0" />
-            <circle class="grey-trace-node" cx="1174" cy="248" r="5" fill="#737982" opacity="0" />
-            <circle class="grey-trace-node" cx="1056" cy="552" r="5" fill="#737982" opacity="0" />
-            <circle id="grey-trace-head" cx="204" cy="164" r="5.5" fill="#4f545d" opacity="0" />
-          </svg>
+          <!-- 2x Supersampled Sharp In-Focus Aperture (only spotlighted region stays crisp) -->
+          <div id="focus-lens-mask">
+            <div id="focus-lens-inner">
+              <img class="spread-img spread-img-sharp" id="spread-img-sharp" src="./port%20light%20svgff-02finall.svg" alt="Design ethos & featured work spread" draggable="false" decoding="sync">
+              <canvas class="spread-canvas" id="spread-sharp-canvas" width="2732" height="1536" style="display:none;"></canvas>
+              <div class="book-spine-shading" aria-hidden="true"></div>
 
-          <!-- Pitch-Black Outside-Spotlight Mask (next page hidden until spotlight hits) -->
-          <div id="cinematic-spotlight" aria-hidden="true">
-            <div class="spot-ambient"></div>
-            <div class="spot-mover" id="spot-mover">
-              <div class="spot-outer"></div>
-              <div class="spot-mid"></div>
-              <div class="spot-inner"></div>
+              <!-- Progressive Grey Path & Milestone Nodes (follows spotlight) -->
+              <svg id="spread-trace-svg" viewBox="0 0 1366 768" aria-hidden="true">
+                <defs>
+                  <mask id="grey-trace-reveal">
+                    <path id="grey-trace-mask-path"
+                      d="M 204,164 C 192,265 340,308 474,392 C 555,445 450,485 290,538 C 195,570 118,605 162,652 C 218,708 380,690 485,612 C 588,530 650,360 704,250 C 756,145 815,82 885,74 C 950,68 992,82 1018,88 C 1090,104 1142,165 1174,248 C 1212,345 1235,445 1145,516 C 1105,544 1076,552 1056,552"
+                      stroke="#ffffff" stroke-width="26" stroke-linecap="round" fill="none" />
+                  </mask>
+                </defs>
+                <path id="grey-trace-glow" mask="url(#grey-trace-reveal)"
+                  d="M 204,164 C 192,265 340,308 474,392 C 555,445 450,485 290,538 C 195,570 118,605 162,652 C 218,708 380,690 485,612 C 588,530 650,360 704,250 C 756,145 815,82 885,74 C 950,68 992,82 1018,88 C 1090,104 1142,165 1174,248 C 1212,345 1235,445 1145,516 C 1105,544 1076,552 1056,552"
+                  stroke="#8c929c" stroke-width="5.5" stroke-linecap="round" fill="none" opacity="0.28" />
+                <path id="grey-trace-line" mask="url(#grey-trace-reveal)"
+                  d="M 204,164 C 192,265 340,308 474,392 C 555,445 450,485 290,538 C 195,570 118,605 162,652 C 218,708 380,690 485,612 C 588,530 650,360 704,250 C 756,145 815,82 885,74 C 950,68 992,82 1018,88 C 1090,104 1142,165 1174,248 C 1212,345 1235,445 1145,516 C 1105,544 1076,552 1056,552"
+                  stroke="#5c626c" stroke-width="2.6" stroke-dasharray="4 7" stroke-linecap="round" fill="none" opacity="0.95" />
+                <circle class="grey-trace-node" cx="204" cy="164" r="5" fill="#737982" opacity="0" />
+                <circle class="grey-trace-node" cx="474" cy="392" r="5" fill="#737982" opacity="0" />
+                <circle class="grey-trace-node" cx="290" cy="538" r="5" fill="#737982" opacity="0" />
+                <circle class="grey-trace-node" cx="1018" cy="88" r="5" fill="#737982" opacity="0" />
+                <circle class="grey-trace-node" cx="1174" cy="248" r="5" fill="#737982" opacity="0" />
+                <circle class="grey-trace-node" cx="1056" cy="552" r="5" fill="#737982" opacity="0" />
+                <circle id="grey-trace-head" cx="204" cy="164" r="5.5" fill="#4f545d" opacity="0" />
+              </svg>
             </div>
+          </div>
+
+          <!-- Single-Pass Normal-Alpha Spotlight & Subtle Bloom Curtain -->
+          <div id="cinematic-spotlight" aria-hidden="true">
+            <div class="spot-curtain-mover" id="spot-mover"></div>
           </div>
 
           <!-- Lens Vignette -->
@@ -461,10 +446,7 @@
       </div>
     </section>
     <section id="home-3" class="screen-section" aria-label="Home 4">
-      <div class="home3-edge-transition" aria-hidden="true">
-        <div class="home3-edge-blur"></div>
-        <div class="home3-edge-noise"></div>
-      </div>
+      <div class="home3-edge-line" aria-hidden="true"></div>
       <div class="home3-grid" aria-hidden="true"></div>
       <canvas id="home3-ink-canvas"></canvas>
     </section>
@@ -1572,9 +1554,10 @@ animate();
       var navBg = document.getElementById('nav-bg');
       var navLinks = document.querySelectorAll('.nav-link');
       var logo = document.getElementById('brand-logo');
+      var logoGlow = logo ? logo.querySelector('.logo-deep-glow') : null;
+      var logoSvg = logo ? logo.querySelector('svg') : null;
       var navbar = document.getElementById('main-navbar');
       var home3Section = document.getElementById('home-3');
-      var home3Edge = document.querySelector('#home-3 .home3-edge-transition');
       var home3Grid = document.querySelector('#home-3 .home3-grid');
       var home3Canvas = document.getElementById('home3-ink-canvas');
 
@@ -1625,12 +1608,23 @@ animate();
 
         logo.style.transform = 'translate3d(-50%, calc(' + y.toFixed(2) + 'px - 50%), 0) rotate(' + angle.toFixed(2) + 'deg) scale(' + scale.toFixed(5) + ')';
 
-        // 4. Reveal Screen 3 edge bridge, grid, and interactive ink text smoothly
-        var t3 = easeInOutCubic(p3);
-        if (home3Edge) {
-          var edgeOpacity = Math.min(1, p3 * 2.5);
-          home3Edge.style.opacity = edgeOpacity.toFixed(4);
+        var glowT = Math.max(0, 1 - t * 1.45);
+        if (logoGlow) {
+          logoGlow.style.opacity = glowT.toFixed(4);
         }
+        if (logoSvg) {
+          if (glowT > 0.01) {
+            logoSvg.style.filter =
+              'drop-shadow(0 0 ' + (12 * glowT).toFixed(1) + 'px rgba(255, 255, 255, ' + (0.50 * glowT).toFixed(3) + ')) ' +
+              'drop-shadow(0 0 ' + (32 * glowT).toFixed(1) + 'px rgba(215, 230, 255, ' + (0.28 * glowT).toFixed(3) + ')) ' +
+              'drop-shadow(0 0 ' + (68 * glowT).toFixed(1) + 'px rgba(175, 205, 255, ' + (0.16 * glowT).toFixed(3) + '))';
+          } else {
+            logoSvg.style.filter = 'none';
+          }
+        }
+
+        // 4. Reveal Screen 4 grid and interactive ink text smoothly
+        var t3 = easeInOutCubic(p3);
         if (home3Grid) {
           home3Grid.style.opacity = t3.toFixed(4);
         }
@@ -1967,29 +1961,6 @@ animate();
       });
 
       requestAnimationFrame(draw);
-
-      // Local procedural fine CRT grain for section top border transitions
-      var noiseEls = document.querySelectorAll('.drum-edge-noise, .home3-edge-noise');
-      if (noiseEls.length) {
-        var nc = document.createElement('canvas');
-        nc.width = 192;
-        nc.height = 192;
-        var nctx = nc.getContext('2d');
-        var img = nctx.createImageData(192, 192);
-        var d = img.data;
-        for (var k = 0; k < d.length; k += 4) {
-          var v = Math.random() * 255;
-          d[k] = v;
-          d[k + 1] = v;
-          d[k + 2] = v;
-          d[k + 3] = Math.random() > 0.28 ? 115 : 22;
-        }
-        nctx.putImageData(img, 0, 0);
-        var noiseDataUrl = 'url(' + nc.toDataURL('image/png') + ')';
-        for (var ne = 0; ne < noiseEls.length; ne++) {
-          noiseEls[ne].style.backgroundImage = noiseDataUrl;
-        }
-      }
     })();
   </script>
 
@@ -1998,8 +1969,9 @@ animate();
     (function() {
       var sectionEl = document.getElementById('drum-spotlight');
       var viewportEl = document.querySelector('#drum-spotlight .book-viewport');
-      var bgVeilEl = document.getElementById('book-bg-veil');
       var bookEl = document.getElementById('notebook-container');
+      var focusMaskEl = document.getElementById('focus-lens-mask');
+      var focusInnerEl = document.getElementById('focus-lens-inner');
       var spotEl = document.getElementById('cinematic-spotlight');
       var spotMoverEl = document.getElementById('spot-mover');
       var maskPathEl = document.getElementById('grey-trace-mask-path');
@@ -2007,6 +1979,57 @@ animate();
       var nodeDots = document.querySelectorAll('#spread-trace-svg .grey-trace-node');
       var vignetteEl = document.querySelector('#drum-spotlight .book-vignette');
       if (!sectionEl || !viewportEl || !bookEl || !spotEl || !spotMoverEl || !maskPathEl) return;
+
+      // Bake the 6.16MB SVG once onto high-DPI sharp (2732x1536) and blurred (910x512) canvases
+      // so scroll zooming runs at native 120fps without runtime SVG tessellation or CSS blur filters.
+      (function bakeSpreadCanvases() {
+        var sharpImg = document.getElementById('spread-img-sharp');
+        var blurImg = document.getElementById('spread-img-blur');
+        var sharpCanvas = document.getElementById('spread-sharp-canvas');
+        var blurCanvas = document.getElementById('spread-blur-canvas');
+        if (!sharpImg || !sharpCanvas || !blurCanvas) return;
+
+        function paint() {
+          try {
+            var sctx = sharpCanvas.getContext('2d');
+            if (sctx) {
+              sctx.fillStyle = '#ffffff';
+              sctx.fillRect(0, 0, sharpCanvas.width, sharpCanvas.height);
+              sctx.imageSmoothingEnabled = true;
+              sctx.imageSmoothingQuality = 'high';
+              sctx.filter = 'contrast(1.06)';
+              sctx.drawImage(sharpImg, 0, 0, sharpCanvas.width, sharpCanvas.height);
+              sharpCanvas.style.display = 'block';
+              sharpImg.style.display = 'none';
+            }
+            var bctx = blurCanvas.getContext('2d');
+            if (bctx) {
+              bctx.fillStyle = '#8e8e8e';
+              bctx.fillRect(0, 0, blurCanvas.width, blurCanvas.height);
+              bctx.imageSmoothingEnabled = true;
+              bctx.imageSmoothingQuality = 'medium';
+              bctx.filter = 'blur(3.6px) brightness(0.58)';
+              bctx.drawImage(sharpImg, 0, 0, blurCanvas.width, blurCanvas.height);
+              blurCanvas.style.display = 'block';
+              if (blurImg) blurImg.style.display = 'none';
+            }
+          } catch (e) {}
+        }
+
+        function triggerPaint() {
+          if (sharpImg.decode) {
+            sharpImg.decode().then(paint, paint);
+          } else {
+            paint();
+          }
+        }
+
+        if (sharpImg.complete && sharpImg.naturalWidth > 0) {
+          triggerPaint();
+        } else {
+          sharpImg.addEventListener('load', triggerPaint, { once: true });
+        }
+      })();
 
       var BOOK_W = 1366;
       var BOOK_H = 768;
@@ -2054,18 +2077,18 @@ animate();
         }
       })();
 
-      // Scroll stops matching bajkamalsingh.me pacing:
-      // 0.00 -> 0.16: Already-open spread tilts in from distance (scale 0.58, rotX 32 -> settle)
-      // 0.16 -> 0.86: Spotlight focuses section-by-section (other page pitch-dark until hit)
-      //               while grey trace line draws synchronously toward each node
-      // 0.86 -> 1.00: Final hold on Beat 4 then dissolve to black before Screen 4
+      // Scroll stops mapped to port light svgff-02finall.svg:
+      // 0.00 -> 0.14: Tilted open spread rises & zooms smoothly into view
+      // 0.14 -> 0.85: Spotlight & grey trace line glide across sections, ending squarely
+      //               on "STILL LEARNING, STILL EXPLORING, STILL FIGURING IT OUT"
+      // 0.87 -> 1.00: Symmetric 3D out animation (pulls back, tilts away & fades cleanly)
       var STOPS = [
-        { p: 0.16, spotX: 21.5, spotY: 24.5, pathFrac: 0.03,            rotX: 7, rotY: -3 }, // Beat 1: Finding ways to make a difference
-        { p: 0.34, spotX: 31.0, spotY: 48.0, pathFrac: nodeFracs[1],    rotX: 5, rotY: -1 }, // Mid-curve node & paragraph tail
-        { p: 0.48, spotX: 26.0, spotY: 73.5, pathFrac: nodeFracs[2],    rotX: 4, rotY: -1 }, // Beat 2: Believing in learning from everything
-        { p: 0.68, spotX: 71.0, spotY: 29.0, pathFrac: nodeFracs[3],    rotX: 6, rotY: 3  }, // Beat 3: Featured on : + clock
-        { p: 0.84, spotX: 86.0, spotY: 46.5, pathFrac: nodeFracs[4],    rotX: 5, rotY: 4  }, // Beat 4: Sticky note "DESIGN FOR HANDS, NOT SHELVES"
-        { p: 0.91, spotX: 82.0, spotY: 58.0, pathFrac: 1.0,             rotX: 4, rotY: 2  }  // Line finishes at final dot
+        { p: 0.14, spotX: 21.5, spotY: 24.5, pathFrac: 0.03,         rotX: 7, rotY: -3 }, // Beat 1: Finding ways to make a difference
+        { p: 0.29, spotX: 30.5, spotY: 46.5, pathFrac: nodeFracs[1], rotX: 5, rotY: -1 }, // Mid-curve paragraph & node
+        { p: 0.43, spotX: 26.0, spotY: 73.0, pathFrac: nodeFracs[2], rotX: 4, rotY: -1 }, // Beat 2: Believing in learning from everything
+        { p: 0.58, spotX: 71.0, spotY: 27.0, pathFrac: nodeFracs[3], rotX: 6, rotY: 3  }, // Beat 3: Featured on : + clock
+        { p: 0.72, spotX: 78.5, spotY: 51.0, pathFrac: nodeFracs[4], rotX: 5, rotY: 3  }, // Beat 4: Middle section & sticky note
+        { p: 0.85, spotX: 77.5, spotY: 85.5, pathFrac: 1.0,          rotX: 3, rotY: 2  }  // Closing Beat: STILL LEARNING, STILL EXPLORING, STILL FIGURING IT OUT
       ];
 
       function sampleStops(p) {
@@ -2097,6 +2120,11 @@ animate();
       var camPxY = 64;
       var lastTime = performance.now();
 
+      var lastDrawnLen = -1;
+      var lastTipPt = maskPathEl.getPointAtLength(0);
+      var isSettled = false;
+      window.addEventListener('resize', function() { isSettled = false; }, { passive: true });
+
       function updateBook(now) {
         requestAnimationFrame(updateBook);
 
@@ -2109,80 +2137,108 @@ animate();
         var dt = Math.min(0.05, Math.max(0.001, (now - lastTime) * 0.001));
         lastTime = now;
 
+        var maxScroll = Math.max(1, sectionEl.offsetHeight - window.innerHeight);
+        var targetP = clamp01(-rect.top / maxScroll);
+        var pDiff = targetP - curP;
+        if (isSettled && Math.abs(pDiff) < 0.00015) return;
+        curP += pDiff * dampFactor(10.5, dt);
+
         var vw = viewportEl.clientWidth || window.innerWidth;
         var vh = viewportEl.clientHeight || (window.innerHeight - 64);
         var fitScale = Math.min((vw * 0.90) / BOOK_W, (vh * 0.86) / BOOK_H);
 
-        var maxScroll = Math.max(1, sectionEl.offsetHeight - window.innerHeight);
-        var targetP = clamp01(-rect.top / maxScroll);
-        curP += (targetP - curP) * dampFactor(9.0, dt);
-
         var isDesktop = vw > 768;
         var openZoom = isDesktop ? 1.48 : 1.18;
 
-        // Entry phase (0.00 -> 0.16): already-open spread tilts & glides in (bajkamalsingh.me exact feel)
-        var entryT = easeInOut(clamp01(curP / 0.16));
-        var entryPushZoom = easeInOut(clamp01((curP - 0.04) / 0.16));
-        // Outro blackout dissolve (0.91 -> 1.00) into Screen 4 black canvas
-        var submergeT = easeInOut(clamp01((curP - 0.91) / 0.09));
+        // Entry phase (0.00 -> 0.14): tilted open spread glides & zooms into view
+        var entryT = easeInOut(clamp01(curP / 0.14));
+        var entryPushZoom = easeInOut(clamp01((curP - 0.03) / 0.14));
+        // Symmetric 3D Out phase (0.87 -> 1.00): holds briefly on STILL LEARNING, then pulls back & tilts away cleanly
+        var exitT = easeInOut(clamp01((curP - 0.87) / 0.13));
+        var exitFadeT = easeInOut(clamp01((curP - 0.935) / 0.065));
 
-        var zoom = lerp(0.58, openZoom, entryPushZoom);
-        var totalScale = fitScale * lerp(zoom, zoom * 0.94, submergeT);
+        var zoomIn = lerp(0.88, openZoom, entryPushZoom);
+        var zoom = lerp(zoomIn, 0.80, exitT);
+        var totalScale = fitScale * zoom;
 
         // Spotlight + grey path state
         var beat = sampleStops(curP);
-        var followEase = dampFactor(8.2, dt);
+        var followEase = dampFactor(9.5, dt);
         curSpotX += (beat.spotX - curSpotX) * followEase;
         curSpotY += (beat.spotY - curSpotY) * followEase;
 
-        var targetPathFrac = curP < 0.08 ? 0 : lerp(0.02, beat.pathFrac, clamp01((curP - 0.08) / 0.08));
+        var targetPathFrac = curP < 0.06 ? 0 : lerp(0.02, beat.pathFrac, clamp01((curP - 0.06) / 0.08));
         curPathFrac += (targetPathFrac - curPathFrac) * followEase;
 
-        // Draw progressive grey dotted line & position leading pen dot
+        // Draw progressive grey dotted line only when arc length moves meaningfully
         var drawnLen = clamp01(curPathFrac) * totalPathLen;
-        maskPathEl.style.strokeDashoffset = (totalPathLen - drawnLen).toFixed(2);
-        var tipPt = maskPathEl.getPointAtLength(drawnLen);
-        headDotEl.setAttribute('cx', tipPt.x.toFixed(1));
-        headDotEl.setAttribute('cy', tipPt.y.toFixed(1));
-        headDotEl.setAttribute('opacity', curPathFrac > 0.01 && curPathFrac < 0.99 ? '0.9' : '0');
+        if (Math.abs(drawnLen - lastDrawnLen) > 0.4) {
+          lastDrawnLen = drawnLen;
+          maskPathEl.style.strokeDashoffset = (totalPathLen - drawnLen).toFixed(2);
+          lastTipPt = maskPathEl.getPointAtLength(drawnLen);
+          headDotEl.setAttribute('cx', lastTipPt.x.toFixed(1));
+          headDotEl.setAttribute('cy', lastTipPt.y.toFixed(1));
+          headDotEl.setAttribute('opacity', curPathFrac > 0.01 && curPathFrac < 0.99 ? '0.9' : '0');
 
-        for (var i = 0; i < nodeDots.length; i++) {
-          nodeDots[i].setAttribute('opacity', curPathFrac >= nodeFracs[i] - 0.008 ? '0.92' : '0');
+          for (var i = 0; i < nodeDots.length; i++) {
+            nodeDots[i].setAttribute('opacity', curPathFrac >= nodeFracs[i] - 0.008 ? '0.92' : '0');
+          }
         }
+        var tipPt = lastTipPt;
 
-        // Camera pans smoothly to keep illuminated spot centered once zoomed in
-        var panStrength = entryPushZoom * (1 - submergeT * 0.4);
+        // Camera pans smoothly to keep illuminated spot centered, then re-centers cleanly during 3D exit
+        var panStrength = entryPushZoom * (1 - exitT);
         var targetCamX = ((50 - curSpotX) / 100) * BOOK_W * totalScale * 0.64 * panStrength;
-        var entryOffsetY = lerp(74, 0, easeOutPower2(entryT));
-        var panOffsetY = ((50 - curSpotY) / 100) * BOOK_H * totalScale * 0.56 * panStrength;
-        var targetCamY = entryOffsetY + panOffsetY;
+        var entryOffsetY = lerp(42, 0, easeOutPower2(entryT));
+        var exitOffsetY = lerp(0, -48, exitT);
+        var panOffsetY = ((50 - curSpotY) / 100) * BOOK_H * totalScale * 0.66 * panStrength;
+        var targetCamY = entryOffsetY + exitOffsetY + panOffsetY;
 
-        var camEase = dampFactor(6.8, dt);
+        var camEase = dampFactor(8.0, dt);
         camPxX += (targetCamX - camPxX) * camEase;
         camPxY += (targetCamY - camPxY) * camEase;
 
-        // 3D book orientation (starts tilted steep like floating desk spread, settles gently)
-        var tiltX = lerp(32, beat.rotX, entryT);
-        var tiltY = lerp(-8, beat.rotY, entryT);
-        var tiltZ = lerp(3, 0, entryT);
+        isSettled =
+          Math.abs(pDiff) < 0.0002 &&
+          Math.abs(beat.spotX - curSpotX) < 0.015 &&
+          Math.abs(beat.spotY - curSpotY) < 0.015 &&
+          Math.abs(targetCamX - camPxX) < 0.08 &&
+          Math.abs(targetCamY - camPxY) < 0.08;
 
-        var bookOpacity = lerp(lerp(0.56, 1.0, easeOutPower2(clamp01(curP / 0.08))), 0.0, submergeT);
-        if (bgVeilEl) bgVeilEl.style.opacity = clamp01((curP - 0.01) / 0.07).toFixed(3);
+        // 3D book orientation (symmetric opening & closing floating desk tilt)
+        var baseTiltX = lerp(32, beat.rotX, entryT);
+        var baseTiltY = lerp(-8, beat.rotY, entryT);
+        var baseTiltZ = lerp(3, 0, entryT);
+        var tiltX = lerp(baseTiltX, 30, exitT);
+        var tiltY = lerp(baseTiltY, 8, exitT);
+        var tiltZ = lerp(baseTiltZ, -3, exitT);
 
-        // Reference-matched film ambient dim outside the spotlight (subtle page visibility around beam)
-        var spotOpacity = lerp(0.78, 0.92, clamp01(curP / 0.14));
-        var spotTight = lerp(lerp(1.18, 1.0, entryT), 0.85, submergeT);
+        var bookOpacity = lerp(lerp(0.56, 1.0, easeOutPower2(clamp01(curP / 0.08))), 0.0, exitFadeT);
 
-        // Subtle blend of focus coordinates with path tip for magnetic flow
-        var finalSpotX = lerp(curSpotX, (tipPt.x / BOOK_W) * 100, 0.22);
-        var finalSpotY = lerp(curSpotY, (tipPt.y / BOOK_H) * 100, 0.22);
+        // Clean single-pass spotlight with restrained bloom
+        var spotOpacity = lerp(lerp(0.76, 0.90, clamp01(curP / 0.14)), 0.62, exitT);
+        var spotTight = lerp(lerp(1.16, 1.0, entryT), 1.38, exitT);
+
+        // Magnetic follow along traced grey path, tapering smoothly to exact dead-center on closing beat
+        var pathMagnet = 0.22 * (1 - clamp01((curP - 0.78) / 0.06));
+        var finalSpotX = lerp(curSpotX, (tipPt.x / BOOK_W) * 100, pathMagnet);
+        var finalSpotY = lerp(curSpotY, (tipPt.y / BOOK_H) * 100, pathMagnet);
+        var spotPxX = (finalSpotX / 100) * BOOK_W;
+        var spotPxY = (finalSpotY / 100) * BOOK_H;
+
+        if (focusMaskEl && focusInnerEl) {
+          var lensX = Math.round((spotPxX - 390) * 100) / 100;
+          var lensY = Math.round((spotPxY - 305) * 100) / 100;
+          focusMaskEl.style.transform = 'translate3d(' + lensX + 'px, ' + lensY + 'px, 0)';
+          focusInnerEl.style.transform = 'translate3d(' + (-lensX) + 'px, ' + (-lensY) + 'px, 0)';
+        }
 
         spotMoverEl.style.transform =
-          'translate3d(' + ((finalSpotX / 100) * BOOK_W).toFixed(2) + 'px, ' + ((finalSpotY / 100) * BOOK_H).toFixed(2) + 'px, 0) ' +
+          'translate3d(' + spotPxX.toFixed(2) + 'px, ' + spotPxY.toFixed(2) + 'px, 0) ' +
           'scale(' + spotTight.toFixed(4) + ')';
 
         spotEl.style.opacity = spotOpacity.toFixed(3);
-        if (vignetteEl) vignetteEl.style.opacity = lerp(0.45, 0.72, clamp01(entryT)).toFixed(3);
+        if (vignetteEl) vignetteEl.style.opacity = lerp(0.36, 0.56, clamp01(entryT)).toFixed(3);
 
         bookEl.style.opacity = bookOpacity.toFixed(3);
         bookEl.style.transform =
