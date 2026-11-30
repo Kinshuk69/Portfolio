@@ -14,6 +14,13 @@
   </script>
   
   <style>
+    @font-face {
+      font-family: "cormorantgaramond";
+      font-style: normal;
+      font-weight: 400 700;
+      src: url("./vendor/cormorantgaramond.woff2") format("woff2");
+      font-display: swap;
+    }
 
 
 
@@ -54,14 +61,12 @@
     }
     canvas { display: block; background: transparent; }
 
-    /* Screen 1: 50% black frosted blur veil */
+    /* Screen 1: Pure black hero veil fading slowly on scroll to reveal Screen 2 */
     #hero-veil {
       position: fixed;
       inset: 0;
       z-index: 10;
-      background: rgba(0, 0, 0, 0.5);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: #000000;
       pointer-events: none;
       will-change: opacity;
     }
@@ -132,6 +137,7 @@
       filter: blur(20px);
       pointer-events: none;
       z-index: 0;
+      transition: opacity 0.3s ease;
     }
     #brand-logo svg {
       position: relative;
@@ -139,7 +145,34 @@
       display: block;
       width: 100%;
       height: 100%;
-      filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.50)) drop-shadow(0 0 32px rgba(215, 230, 255, 0.28)) drop-shadow(0 0 68px rgba(175, 205, 255, 0.16));
+      filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.34));
+      transition: transform 0.35s ease-out, opacity 0.35s ease-out;
+    }
+    #brand-logo.is-hero-still svg {
+      animation: logoBreathe 4.4s ease-in-out infinite;
+    }
+    #brand-logo.is-hero-still .logo-deep-glow {
+      animation: logoGlowBreathe 4.4s ease-in-out infinite;
+    }
+    @keyframes logoBreathe {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 0.94;
+      }
+      50% {
+        transform: scale(1.06);
+        opacity: 1;
+      }
+    }
+    @keyframes logoGlowBreathe {
+      0%, 100% {
+        transform: translate(-50%, -50%) scale(0.92);
+        opacity: 0.72;
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.16);
+        opacity: 1;
+      }
     }
 
     /* Scrollable page sections (easy to extend below #home-3) */
@@ -223,7 +256,7 @@
       border-radius: 12px;
       overflow: hidden;
       background: #ffffff;
-      box-shadow: 0 0 64px rgba(255, 250, 242, 0.10), 0 0 150px rgba(195, 218, 255, 0.065), 0 40px 100px rgba(0, 0, 0, 0.9);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.82);
       user-select: none;
       -webkit-user-select: none;
     }
@@ -301,13 +334,15 @@
       position: absolute;
       left: 0;
       top: 0;
-      width: 3000px;
-      height: 2000px;
-      margin-left: -1500px;
-      margin-top: -1000px;
+      width: 920px;
+      height: 720px;
+      margin-left: -460px;
+      margin-top: -360px;
+      border-radius: 50%;
       will-change: transform;
       pointer-events: none;
-      background: radial-gradient(ellipse 420px 330px at 50% 50%, rgba(12, 16, 26, 0.13) 0%, rgba(12, 16, 26, 0.17) 46%, rgba(14, 19, 32, 0.42) 75%, rgba(10, 14, 24, 0.68) 100%);
+      background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(12, 16, 26, 0.13) 0%, rgba(12, 16, 26, 0.17) 44%, rgba(14, 19, 32, 0.44) 74%, rgba(10, 14, 24, 0.68) 100%);
+      box-shadow: 0 0 0 1600px rgba(10, 14, 24, 0.68);
     }
     .book-vignette {
       position: absolute;
@@ -319,28 +354,13 @@
       opacity: 0.55;
     }
 
-    /* Screen 4: Black square grid + interactive ink quote */
+    /* Screen 4: Black square grid + 3D floating scroll-circle showcase cards */
     #home-3 {
       position: relative;
       z-index: 7;
       background: #000000;
-      overflow: visible;
+      overflow: hidden;
       pointer-events: auto;
-    }
-    .home3-edge-line {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 1px;
-      pointer-events: none;
-      z-index: 15;
-      background: linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.85) 18%, rgba(255, 255, 255, 1) 50%, rgba(255, 255, 255, 0.85) 82%, rgba(255, 255, 255, 0.14) 100%);
-      box-shadow:
-        0 0 8px rgba(255, 255, 255, 0.82),
-        0 0 24px rgba(225, 238, 255, 0.52),
-        0 0 58px rgba(185, 212, 255, 0.30),
-        0 0 110px rgba(155, 190, 255, 0.16);
     }
     .home3-grid {
       position: absolute;
@@ -355,15 +375,15 @@
       background-position: center top;
       will-change: opacity;
     }
-    #home3-ink-canvas {
-      position: relative;
-      z-index: 1;
-      display: block;
-      width: 100%;
-      height: 100%;
+    #circle-cards-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
       opacity: 0;
       transform: translateY(18px);
       will-change: opacity, transform;
+      touch-action: pan-y;
+      cursor: grab;
     }
 
   </style>
@@ -377,11 +397,11 @@
 
   <header id="main-navbar" aria-label="Primary Navigation">
     <div id="nav-bg" aria-hidden="true"></div>
-    <a href="#projects" class="nav-link">pROJECTS</a>
+    <a href="#home-3" class="nav-link">pROJECTS</a>
     <a href="#about" class="nav-link">About</a>
   </header>
 
-  <a href="#home-2" id="brand-logo" aria-label="Home">
+  <a href="#home-2" id="brand-logo" class="is-hero-still" aria-label="Home">
     <span class="logo-deep-glow" aria-hidden="true"></span>
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 149.6289 183.0565" aria-hidden="true">
       <path d="M82.1864,108.607l-9.9661,74.4494-16.4722-2.0874,7.6883-58.1448-17.1535,22.4455-13.2274-9.6372,15.0327-20.7709-40.6515,20.2634-7.4366-14.8245,49.6041-24.9052-35.687-6.5268,2.8493-16.2443,32.3597,5.5545-31.8334-29.501,11.2326-12.1319,33.4053,30.7373c2.6904,2.4599,4.8925,4.6931,8.0743,7.1577L79.9998,0l16.212,2.1431-1.2802,10.2098-6.3029,48.032,17.1234-22.7316,13.2602,9.7799-15.0699,20.7052,38.3292-18.9516,7.3573,14.8143-47.3157,23.7449,35.738,6.4399-2.8824,16.3162-32.3079-5.6654,28.5069,26.3794,7.8517,7.4526-9.8063,10.7765c-.2349.2581-.9597,1.0244-1.26.8481l-1.2906-.758-6.0579-5.5082-38.6184-35.42Z" fill="#fff"/>
@@ -398,42 +418,24 @@
         <div class="book-viewport-bloom" aria-hidden="true"></div>
         <div id="notebook-container">
           <!-- Pre-baked Blur Surroundings Layer (Canvas baked once on load for 120fps) -->
-          <img class="spread-img spread-img-blur" id="spread-img-blur" src="./port%20light%20svgff-02finall.svg" alt="" draggable="false" decoding="async" aria-hidden="true">
+          <img class="spread-img spread-img-blur" id="spread-img-blur" src="./port%20light%20svgff99999-02.svg" alt="" draggable="false" decoding="async" aria-hidden="true">
           <canvas class="spread-canvas" id="spread-blur-canvas" width="910" height="512" aria-hidden="true" style="display:none;"></canvas>
           <div class="book-spine-shading" aria-hidden="true"></div>
 
-          <!-- 2x Supersampled Sharp In-Focus Aperture (only spotlighted region stays crisp) -->
+          <!-- High-DPI Sharp In-Focus Aperture (only static bitmap moves on GPU -> zero repaints) -->
           <div id="focus-lens-mask">
             <div id="focus-lens-inner">
-              <img class="spread-img spread-img-sharp" id="spread-img-sharp" src="./port%20light%20svgff-02finall.svg" alt="Design ethos & featured work spread" draggable="false" decoding="sync">
-              <canvas class="spread-canvas" id="spread-sharp-canvas" width="2732" height="1536" style="display:none;"></canvas>
+              <img class="spread-img spread-img-sharp" id="spread-img-sharp" src="./port%20light%20svgff99999-02.svg" alt="Design ethos & featured work spread" draggable="false" decoding="sync">
+              <canvas class="spread-canvas" id="spread-sharp-canvas" width="2048" height="1152" style="display:none;"></canvas>
               <div class="book-spine-shading" aria-hidden="true"></div>
-
-              <!-- Progressive Grey Path & Milestone Nodes (follows spotlight) -->
-              <svg id="spread-trace-svg" viewBox="0 0 1366 768" aria-hidden="true">
-                <defs>
-                  <mask id="grey-trace-reveal">
-                    <path id="grey-trace-mask-path"
-                      d="M 204,164 C 192,265 340,308 474,392 C 555,445 450,485 290,538 C 195,570 118,605 162,652 C 218,708 380,690 485,612 C 588,530 650,360 704,250 C 756,145 815,82 885,74 C 950,68 992,82 1018,88 C 1090,104 1142,165 1174,248 C 1212,345 1235,445 1145,516 C 1105,544 1076,552 1056,552"
-                      stroke="#ffffff" stroke-width="26" stroke-linecap="round" fill="none" />
-                  </mask>
-                </defs>
-                <path id="grey-trace-glow" mask="url(#grey-trace-reveal)"
-                  d="M 204,164 C 192,265 340,308 474,392 C 555,445 450,485 290,538 C 195,570 118,605 162,652 C 218,708 380,690 485,612 C 588,530 650,360 704,250 C 756,145 815,82 885,74 C 950,68 992,82 1018,88 C 1090,104 1142,165 1174,248 C 1212,345 1235,445 1145,516 C 1105,544 1076,552 1056,552"
-                  stroke="#8c929c" stroke-width="5.5" stroke-linecap="round" fill="none" opacity="0.28" />
-                <path id="grey-trace-line" mask="url(#grey-trace-reveal)"
-                  d="M 204,164 C 192,265 340,308 474,392 C 555,445 450,485 290,538 C 195,570 118,605 162,652 C 218,708 380,690 485,612 C 588,530 650,360 704,250 C 756,145 815,82 885,74 C 950,68 992,82 1018,88 C 1090,104 1142,165 1174,248 C 1212,345 1235,445 1145,516 C 1105,544 1076,552 1056,552"
-                  stroke="#5c626c" stroke-width="2.6" stroke-dasharray="4 7" stroke-linecap="round" fill="none" opacity="0.95" />
-                <circle class="grey-trace-node" cx="204" cy="164" r="5" fill="#737982" opacity="0" />
-                <circle class="grey-trace-node" cx="474" cy="392" r="5" fill="#737982" opacity="0" />
-                <circle class="grey-trace-node" cx="290" cy="538" r="5" fill="#737982" opacity="0" />
-                <circle class="grey-trace-node" cx="1018" cy="88" r="5" fill="#737982" opacity="0" />
-                <circle class="grey-trace-node" cx="1174" cy="248" r="5" fill="#737982" opacity="0" />
-                <circle class="grey-trace-node" cx="1056" cy="552" r="5" fill="#737982" opacity="0" />
-                <circle id="grey-trace-head" cx="204" cy="164" r="5.5" fill="#4f545d" opacity="0" />
-              </svg>
             </div>
           </div>
+
+          <!-- Lightweight Progressive Grey Trace Canvas (outside focus-lens-inner so mask never repaints) -->
+          <canvas class="spread-canvas" id="grey-trace-canvas" width="1366" height="768" style="z-index:28;" aria-hidden="true"></canvas>
+          <svg width="0" height="0" style="position:absolute;pointer-events:none;opacity:0;" aria-hidden="true">
+            <path id="grey-trace-helper-path" d="M 204,164 C 192,265 340,308 474,392 C 555,445 450,485 290,538 C 195,570 118,605 162,652 C 218,708 380,690 485,612 C 588,530 650,360 704,250 C 756,145 815,82 885,74 C 950,68 992,82 1018,88 C 1090,104 1142,165 1174,248 C 1212,345 1235,445 1145,516 C 1105,544 1076,552 1056,552" />
+          </svg>
 
           <!-- Single-Pass Normal-Alpha Spotlight & Subtle Bloom Curtain -->
           <div id="cinematic-spotlight" aria-hidden="true">
@@ -445,28 +447,12 @@
         </div>
       </div>
     </section>
-    <section id="home-3" class="screen-section" aria-label="Home 4">
-      <div class="home3-edge-line" aria-hidden="true"></div>
+    <section id="home-3" class="screen-section" aria-label="Featured Showcase">
       <div class="home3-grid" aria-hidden="true"></div>
-      <canvas id="home3-ink-canvas"></canvas>
+      <div id="circle-cards-stage" aria-label="Floating Project Cards"></div>
     </section>
     <!-- Add more portfolio sections (#projects, #about, etc.) below this line -->
   </main>
-
-  <!-- SVG Filters for Screen 3 Ink Text -->
-  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;">
-    <defs>
-      <filter id="home3-goo-filter" color-interpolation-filters="sRGB">
-        <feGaussianBlur in="SourceGraphic" stdDeviation="7.5" result="blur" id="home3-goo-blur" />
-        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 80 -40" result="goo" />
-      </filter>
-      <filter id="home3-sharp-filter">
-        <feComponentTransfer in="SourceGraphic">
-          <feFuncA type="linear" slope="255" intercept="-127.5" />
-        </feComponentTransfer>
-      </filter>
-    </defs>
-  </svg>
 
   <script>
 
@@ -750,7 +736,7 @@
     var controls = (function() {
       // Escaped, not merely stringified: control values are author-supplied, and a text value
       // holding a script-closing tag would end this block and render the rest as markup.
-      var _v = {"playing":true,"zoomSpeed":0.6,"gallery":["./images%20for%20home%20page/fe.jpg","./images%20for%20home%20page/JPG%202K%20(25).jpg","./images%20for%20home%20page/JPG%202K%20(7).jpg","./images%20for%20home%20page/JPG%202K%20(93).jpg","./images%20for%20home%20page/_MG_8542.JPG"],"brightness":1,"rows":6,"cols":6,"tvSize":3,"tvSpacing":1.15,"noiseIntensity":0.76,"flickerStrength":0.6,"glitchFreq":0.67,"curvature":0.58,"zoomDepth":2.5,"autoZoom":true,"__sys_bg":{"mode":"solid","color":"#ffffff","image":null,"fit":"cover"}};
+      var _v = {"playing":true,"zoomSpeed":0.6,"gallery":["./images%20for%20home%20page/fe.jpg","./images%20for%20home%20page/JPG%202K%20(25).jpg","./images%20for%20home%20page/JPG%202K%20(7).jpg","./images%20for%20home%20page/JPG%202K%20(93).jpg","./images%20for%20home%20page/_MG_8542.JPG"],"brightness":1,"rows":6,"cols":6,"tvSize":3,"tvSpacing":1.15,"noiseIntensity":0.22,"flickerStrength":0.6,"glitchFreq":0.67,"curvature":0.58,"zoomDepth":2.5,"autoZoom":true,"__sys_bg":{"mode":"solid","color":"#ffffff","image":null,"fit":"cover"}};
       var _defaults = JSON.parse(JSON.stringify(_v));
       var _listeners = {};
       var _anyListeners = [];
@@ -870,7 +856,7 @@ const renderer = new THREE.WebGLRenderer({
   preserveDrawingBuffer: true,
 });
 renderer.setSize(area.clientWidth, area.clientHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 area.appendChild(renderer.domElement);
@@ -1164,10 +1150,10 @@ const initAspect = initW / initH;
 const glassCamera = new THREE.OrthographicCamera(-initAspect, initAspect, 1, -1, 0.1, 100);
 glassCamera.position.set(0, 0, 10);
 
-const initDpr = Math.min(window.devicePixelRatio, 2);
+const initDpr = Math.min(window.devicePixelRatio || 1, 1.5);
 const bgTarget = new THREE.WebGLRenderTarget(
-  Math.max(1, Math.floor(initW * initDpr)),
-  Math.max(1, Math.floor(initH * initDpr)),
+  Math.max(1, Math.floor(initW * initDpr * 0.75)),
+  Math.max(1, Math.floor(initH * initDpr * 0.75)),
   { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }
 );
 
@@ -1428,15 +1414,24 @@ function updateGlassScale() {
 const clock = new THREE.Clock();
 let prevTime = 0;
 const drumPauseEl = document.getElementById('drum-spotlight') || document.getElementById('home-3');
+const heroVeilPauseEl = document.getElementById('hero-veil');
+let webglWarmedUp = false;
 
 function animate() {
   requestAnimationFrame(animate);
 
-  // Skip TV Room WebGL rendering while Screen 3 or below completely covers the viewport
-  if (drumPauseEl && drumPauseEl.getBoundingClientRect().top <= 0) {
-    clock.getDelta();
-    return;
+  // Skip WebGL rendering while dead-start hero veil is solid black or Screen 3/4 covers viewport
+  if (webglWarmedUp) {
+    if (window.scrollY <= 1 && heroVeilPauseEl && heroVeilPauseEl.style.visibility !== 'hidden' && parseFloat(heroVeilPauseEl.style.opacity || '1') >= 0.995) {
+      clock.getDelta();
+      return;
+    }
+    if (drumPauseEl && drumPauseEl.getBoundingClientRect().top <= 68) {
+      clock.getDelta();
+      return;
+    }
   }
+  webglWarmedUp = true;
 
   const elapsed = clock.getElapsedTime();
   const delta = Math.min(0.1, Math.max(0.001, elapsed - prevTime));
@@ -1524,7 +1519,7 @@ window.addEventListener('resize', () => {
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
 
-  bgTarget.setSize(Math.max(1, Math.floor(w * dpr)), Math.max(1, Math.floor(h * dpr)));
+  bgTarget.setSize(Math.max(1, Math.floor(w * dpr * 0.75)), Math.max(1, Math.floor(h * dpr * 0.75)));
   const aspect = w / h;
   glassCamera.left = -aspect;
   glassCamera.right = aspect;
@@ -1559,7 +1554,7 @@ animate();
       var navbar = document.getElementById('main-navbar');
       var home3Section = document.getElementById('home-3');
       var home3Grid = document.querySelector('#home-3 .home3-grid');
-      var home3Canvas = document.getElementById('home3-ink-canvas');
+      var circleStage = document.getElementById('circle-cards-stage');
 
       var targetP = 0;
       var currentP = 0;
@@ -1574,8 +1569,8 @@ animate();
       function applyTransition(p, p3) {
         var t = easeInOutCubic(p);
 
-        // 1. Fade out the 50% black blur veil
-        var veilOpacity = Math.max(0, 1 - t * 1.15);
+        // 1. Fade out the pure-black hero veil smoothly across scroll to reveal the TV & 3D glass bg
+        var veilOpacity = Math.max(0, 1 - t);
         veil.style.opacity = veilOpacity.toFixed(4);
         veil.style.visibility = veilOpacity <= 0.001 ? 'hidden' : 'visible';
 
@@ -1608,30 +1603,22 @@ animate();
 
         logo.style.transform = 'translate3d(-50%, calc(' + y.toFixed(2) + 'px - 50%), 0) rotate(' + angle.toFixed(2) + 'deg) scale(' + scale.toFixed(5) + ')';
 
+        var isHeroStill = p < 0.015;
+        logo.classList.toggle('is-hero-still', isHeroStill);
         var glowT = Math.max(0, 1 - t * 1.45);
         if (logoGlow) {
-          logoGlow.style.opacity = glowT.toFixed(4);
-        }
-        if (logoSvg) {
-          if (glowT > 0.01) {
-            logoSvg.style.filter =
-              'drop-shadow(0 0 ' + (12 * glowT).toFixed(1) + 'px rgba(255, 255, 255, ' + (0.50 * glowT).toFixed(3) + ')) ' +
-              'drop-shadow(0 0 ' + (32 * glowT).toFixed(1) + 'px rgba(215, 230, 255, ' + (0.28 * glowT).toFixed(3) + ')) ' +
-              'drop-shadow(0 0 ' + (68 * glowT).toFixed(1) + 'px rgba(175, 205, 255, ' + (0.16 * glowT).toFixed(3) + '))';
-          } else {
-            logoSvg.style.filter = 'none';
-          }
+          logoGlow.style.opacity = isHeroStill ? '' : glowT.toFixed(4);
         }
 
-        // 4. Reveal Screen 4 grid and interactive ink text smoothly
+        // 4. Reveal Screen 4 grid and floating cards circle smoothly
         var t3 = easeInOutCubic(p3);
         if (home3Grid) {
           home3Grid.style.opacity = t3.toFixed(4);
         }
-        if (home3Canvas) {
-          var textT = Math.min(1, Math.max(0, (t3 - 0.12) / 0.88));
-          home3Canvas.style.opacity = textT.toFixed(4);
-          home3Canvas.style.transform = 'translateY(' + ((1 - textT) * 18).toFixed(2) + 'px)';
+        if (circleStage) {
+          var cardsT = Math.min(1, Math.max(0, (t3 - 0.10) / 0.90));
+          circleStage.style.opacity = cardsT.toFixed(4);
+          circleStage.style.transform = 'translateY(' + ((1 - cardsT) * 18).toFixed(2) + 'px)';
         }
       }
 
@@ -1694,273 +1681,559 @@ animate();
     })();
   </script>
 
-  <script>
-    // Screen 3: Interactive Ink Text over Subtle Square Grid (no cursor trail, no background video)
+  <script type="module">
+    // Screen 4: Floating 3D Scroll-Circle Showcase Cards (transparent over Screen 4's black square grid)
+    import * as THREE from 'three';
+
     (function() {
-      var canvasEl = document.getElementById('home3-ink-canvas');
-      if (!canvasEl) return;
-      var ctx = canvasEl.getContext('2d');
-      var sectionEl = document.getElementById('home-3');
-      var navbar = document.getElementById('main-navbar');
-      var gooBlurEl = document.getElementById('home3-goo-blur');
+      const stageEl = document.getElementById('circle-cards-stage');
+      const sectionEl = document.getElementById('home-3');
+      if (!stageEl || !sectionEl) return;
 
-      var TEXT_LINES = [
-        'its very easy to be different',
-        'but difficult to be better'
+      const DEFAULT_PROJECTS = [
+        {
+          title: 'RESIDENCE NO. 04 — ALABASTER',
+          category: 'Private Villa',
+          location: 'Lake Como, Italy',
+          coords: '45.98° N, 9.24° E',
+          materials: 'Fluted Travertine • Smoked Oak • Bronzed Brass',
+          area: '820 m²',
+          year: '2025',
+          tag: 'MONOGRAPH 01'
+        },
+        {
+          title: 'ATELIER SAINT-GERMAIN',
+          category: 'Studio & Salon',
+          location: 'Paris, France',
+          coords: '48.85° N, 2.33° E',
+          materials: 'Limestone • Raw Linen • Honed Quartzite',
+          area: '410 m²',
+          year: '2024',
+          tag: 'MONOGRAPH 02'
+        },
+        {
+          title: 'THE BRONZE PAVILION',
+          category: 'Architectural Facade',
+          location: 'Kyoto, Japan',
+          coords: '35.01° N, 135.76° E',
+          materials: 'Burnished Bronze • Hinoki Cypress • Lava Stone',
+          area: '1,150 m²',
+          year: '2025',
+          tag: 'MONOGRAPH 03'
+        },
+        {
+          title: 'VILLA SAINTE-VICTOIRE',
+          category: 'Bastide Estate',
+          location: 'Aix-en-Provence, France',
+          coords: '43.52° N, 5.44° E',
+          materials: 'Reclaimed Sandstone • Olive Wood • Lime Plaster',
+          area: '960 m²',
+          year: '2024',
+          tag: 'MONOGRAPH 04'
+        },
+        {
+          title: 'MID-CENTURY BELGRAVIA',
+          category: 'Lounge & Salon',
+          location: 'London, United Kingdom',
+          coords: '51.49° N, 0.15° W',
+          materials: 'Calacatta Vagli • Brushed Brass • Velvet Mohair',
+          area: '540 m²',
+          year: '2025',
+          tag: 'MONOGRAPH 05'
+        }
       ];
-      var BOTTOM_TEXT = '- jony ive';
-      var ORANGE_COLOR = '#FF8533';
-      var WHITE_COLOR = '#ffffff';
-      var FONT_FAMILY = '"snaga-unicase-display", sans-serif';
-      var FONT_WEIGHT = 700;
 
-      var offscreen = document.createElement('canvas');
-      var offCtx = offscreen.getContext('2d', { willReadFrequently: true });
+      const SHOWCASE_IMAGES = [
+        './images%20for%20home%20page/card-cylinder.png',
+        './images%20for%20home%20page/card-lumenorbit.png',
+        './images%20for%20home%20page/card-gg.png',
+        './images%20for%20home%20page/fe.jpg',
+        './images%20for%20home%20page/card-img0031.jpeg'
+      ];
 
-      var w = 0;
-      var h = 0;
-      var particles = [];
-      var cacheKey = '';
-      var fontLoaded = false;
-
-      var currentFontSize = 74;
-      var currentSpread = 7.2;
-      var currentWhiteBlur = 4.1;
-      var currentStep = 3;
-      var bottomTextY = 0;
-      var bottomFontSize = 18;
-
-      var mouse = {
-        x: -9999,
-        y: -9999,
-        clickX: -9999,
-        clickY: -9999,
-        clickTime: 0
+      const PALETTE = {
+        cardBg: '#ECE7DE',
+        cardInner: '#E3DDD3',
+        textPrimary: '#141210',
+        textSecondary: '#423B33',
+        accentGold: '#8C6734',
+        cardTextPrimary: '#0A0908',
+        cardTextSecondary: '#362F26',
+        cardAccent: '#805B26',
+        cardBorder: 'rgba(140, 103, 52, 0.45)'
       };
 
-      function getCanvasPos(e) {
-        var rect = canvasEl.getBoundingClientRect();
-        var scaleX = canvasEl.width / Math.max(1, rect.width);
-        var scaleY = canvasEl.height / Math.max(1, rect.height);
-        return {
-          x: (e.clientX - rect.left) * scaleX,
-          y: (e.clientY - rect.top) * scaleY
-        };
-      }
+      const CONFIG = {
+        ringRadius: 3.0,
+        cardElevation: 1.15,
+        ringTiltX: -7,
+        ringTiltY: 25,
+        cardCurvature: 50,
+        scrollSensitivity: 1.4,
+        autoDriftSpeed: 0.8,
+        depthFade: 0.25,
+        fontFamily: 'cormorantgaramond'
+      };
 
-      canvasEl.addEventListener('mousemove', function(e) {
-        var pos = getCanvasPos(e);
-        mouse.x = pos.x;
-        mouse.y = pos.y;
+      const initialW = Math.max(stageEl.clientWidth || window.innerWidth, 320);
+      const initialH = Math.max(stageEl.clientHeight || window.innerHeight, 320);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(44, initialW / initialH, 0.1, 100);
+      function updateCameraPlacement(w, h) {
+        const aspect = Math.max(0.5, w / Math.max(1, h));
+        camera.aspect = aspect;
+        camera.position.set(0, -0.05, aspect < 1 ? 11.4 : 9.2);
+        camera.updateProjectionMatrix();
+      }
+      updateCameraPlacement(initialW, initialH);
+
+      const renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance'
       });
+      renderer.setClearColor(0x000000, 0);
+      renderer.setSize(initialW, initialH);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+      stageEl.appendChild(renderer.domElement);
 
-      canvasEl.addEventListener('mouseleave', function() {
-        mouse.x = -9999;
-        mouse.y = -9999;
-      });
+      const ringPivot = new THREE.Group();
+      scene.add(ringPivot);
 
-      canvasEl.addEventListener('mousedown', function(e) {
-        var pos = getCanvasPos(e);
-        mouse.x = pos.x;
-        mouse.y = pos.y;
-        mouse.clickX = pos.x;
-        mouse.clickY = pos.y;
-        mouse.clickTime = Date.now();
-      });
-
-      function measureLineWidth(measureCtx, line, letterSpacing) {
-        var total = 0;
-        for (var i = 0; i < line.length; i++) {
-          total += measureCtx.measureText(line[i]).width + letterSpacing;
-        }
-        return total - letterSpacing;
+      // Subtle floating dust motes matching high-end-portfolio-hero-scroll-circle
+      const DUST_COUNT = 70;
+      const dustGeo = new THREE.BufferGeometry();
+      const dustPositions = new Float32Array(DUST_COUNT * 3);
+      const dustSpeeds = new Float32Array(DUST_COUNT);
+      for (let i = 0; i < DUST_COUNT; i++) {
+        dustPositions[i * 3] = (Math.random() - 0.5) * 14;
+        dustPositions[i * 3 + 1] = (Math.random() - 0.5) * 8;
+        dustPositions[i * 3 + 2] = (Math.random() - 0.5) * 10;
+        dustSpeeds[i] = 0.002 + Math.random() * 0.004;
       }
+      dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+      const dustParticles = new THREE.Points(dustGeo, new THREE.PointsMaterial({
+        color: 0xc8b293,
+        size: 0.042,
+        transparent: true,
+        opacity: 0.36,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      }));
+      scene.add(dustParticles);
 
-      function computeLayoutMetrics() {
-        // Match SVG scale (1043px wide on 1920px viewport = ~54.3%) while staying readable on smaller screens
-        var targetMaxW = w < 768 ? w * 0.88 : Math.min(w * 0.82, Math.max(w * 0.543, 520));
-        var fontSize = Math.max(24, Math.round(w * (74 / 1920)));
-        var letterSpacing = fontSize * -0.035;
+      const cardRenderCallbacks = [];
+      function createCardTexture(imageUrl) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 768;
+        canvas.height = 960;
+        const ctx = canvas.getContext('2d');
+        const s = 0.75; // scale relative to 1024x1280 card space
+        const img = new Image();
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.generateMipmaps = true;
+        texture.minFilter = THREE.LinearMipmapLinearFilter;
+        texture.magFilter = THREE.LinearFilter;
 
-        offCtx.font = FONT_WEIGHT + ' ' + fontSize + 'px ' + FONT_FAMILY;
-        var widest = 0;
-        for (var i = 0; i < TEXT_LINES.length; i++) {
-          var lw = measureLineWidth(offCtx, TEXT_LINES[i], letterSpacing);
-          if (lw > widest) widest = lw;
-        }
-        if (widest > 0) {
-          fontSize = Math.max(22, Math.min(96, fontSize * (targetMaxW / widest)));
-        }
-        return fontSize;
-      }
+        function renderCard() {
+          ctx.save();
+          ctx.scale(s, s);
+          const cw = 1024;
+          const ch = 1280;
 
-      function resizeCanvas() {
-        var rect = sectionEl.getBoundingClientRect();
-        var nextW = Math.max(1, Math.round(rect.width));
-        var nextH = Math.max(1, Math.round(rect.height));
-        if (canvasEl.width !== nextW || canvasEl.height !== nextH) {
-          canvasEl.width = nextW;
-          canvasEl.height = nextH;
-          w = nextW;
-          h = nextH;
-          cacheKey = '';
-        }
-      }
+          ctx.fillStyle = PALETTE.cardBg;
+          ctx.fillRect(0, 0, cw, ch);
 
-      function initParticles(force) {
-        if (!w || !h) return;
-        var navH = navbar ? navbar.getBoundingClientRect().height : 0;
-        var key = w + 'x' + h + ':' + Math.round(navH) + ':' + (fontLoaded ? '1' : '0');
-        if (!force && cacheKey === key) return;
-        cacheKey = key;
+          ctx.fillStyle = PALETTE.cardInner;
+          const pad = 22;
+          ctx.fillRect(pad, pad, cw - pad * 2, ch - pad * 2);
 
-        currentFontSize = computeLayoutMetrics();
-        var scaleFactor = currentFontSize / 145;
-        currentSpread = Math.max(3.6, 14 * scaleFactor);
-        currentWhiteBlur = Math.max(2.0, 8 * scaleFactor);
-        currentStep = Math.max(2, Math.round(5 * scaleFactor));
+          const imgMargin = 38;
+          const imgX = imgMargin;
+          const imgY = imgMargin;
+          const imgW = cw - imgMargin * 2;
+          const imgH = ch - imgMargin * 2;
 
-        var letterSpacing = currentFontSize * -0.035;
-        var lineHeight = currentFontSize * 1.32;
-        var totalHeight = (TEXT_LINES.length - 1) * lineHeight;
-        var centerY = navH + (h - navH) * 0.46;
-        var startY = centerY - totalHeight * 0.5;
-        bottomFontSize = Math.max(15, Math.round(32 * scaleFactor));
-        bottomTextY = startY + totalHeight + currentFontSize * 0.55 + Math.round(40 * scaleFactor);
-
-        offscreen.width = w;
-        offscreen.height = h;
-        offCtx.clearRect(0, 0, w, h);
-        offCtx.fillStyle = '#ffffff';
-        offCtx.font = FONT_WEIGHT + ' ' + currentFontSize + 'px ' + FONT_FAMILY;
-        offCtx.textBaseline = 'middle';
-
-        for (var i = 0; i < TEXT_LINES.length; i++) {
-          var line = TEXT_LINES[i];
-          var y = startY + i * lineHeight;
-          var lineW = measureLineWidth(offCtx, line, letterSpacing);
-          var lx = w * 0.5 - lineW * 0.5;
-          for (var j = 0; j < line.length; j++) {
-            offCtx.fillText(line[j], lx, y);
-            lx += offCtx.measureText(line[j]).width + letterSpacing;
-          }
-        }
-
-        var imgData = offCtx.getImageData(0, 0, w, h).data;
-        particles = [];
-        for (var py = 0; py < h; py += currentStep) {
-          for (var px = 0; px < w; px += currentStep) {
-            var idx = (py * w + px) * 4;
-            if (imgData[idx] > 128) {
-              particles.push({ baseX: px, baseY: py, x: px, y: py, vx: 0, vy: 0 });
+          if (img.complete && img.naturalWidth > 0) {
+            const srcW = img.naturalWidth;
+            const srcH = img.naturalHeight;
+            const srcRatio = srcW / srcH;
+            const dstRatio = imgW / imgH;
+            let sx = 0, sy = 0, sw = srcW, sh = srcH;
+            if (srcRatio > dstRatio) {
+              sw = srcH * dstRatio;
+              sx = (srcW - sw) / 2;
+            } else {
+              sh = srcW / dstRatio;
+              sy = (srcH - sh) / 2;
             }
+            ctx.drawImage(img, sx, sy, sw, sh, imgX, imgY, imgW, imgH);
+          } else {
+            const grad = ctx.createLinearGradient(imgX, imgY, imgX + imgW, imgY + imgH);
+            grad.addColorStop(0, '#E2D9CE');
+            grad.addColorStop(1, '#C8BEB0');
+            ctx.fillStyle = grad;
+            ctx.fillRect(imgX, imgY, imgW, imgH);
           }
+
+          ctx.strokeStyle = PALETTE.cardBorder;
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(imgX, imgY, imgW, imgH);
+
+          const vGrad = ctx.createLinearGradient(0, imgY + imgH - 120, 0, imgY + imgH);
+          vGrad.addColorStop(0, 'rgba(15, 14, 12, 0)');
+          vGrad.addColorStop(1, 'rgba(15, 14, 12, 0.22)');
+          ctx.fillStyle = vGrad;
+          ctx.fillRect(imgX, imgY + imgH - 120, imgW, 120);
+
+          ctx.strokeStyle = PALETTE.cardBorder;
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(pad, pad, cw - pad * 2, ch - pad * 2);
+
+          // Crisp luminous outer rim connecting card frame to border glow shader
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(1.5, 1.5, cw - 3, ch - 3);
+
+          const crossSize = 14;
+          ctx.strokeStyle = PALETTE.accentGold;
+          ctx.lineWidth = 2;
+          const corners = [
+            [pad, pad],
+            [cw - pad, pad],
+            [pad, ch - pad],
+            [cw - pad, ch - pad]
+          ];
+          for (let c = 0; c < corners.length; c++) {
+            const cx = corners[c][0], cy = corners[c][1];
+            ctx.beginPath();
+            ctx.moveTo(cx - crossSize, cy);
+            ctx.lineTo(cx + crossSize, cy);
+            ctx.moveTo(cx, cy - crossSize);
+            ctx.lineTo(cx, cy + crossSize);
+            ctx.stroke();
+          }
+
+          ctx.restore();
+          texture.needsUpdate = true;
         }
+
+        img.onload = renderCard;
+        img.src = imageUrl;
+        cardRenderCallbacks.push(renderCard);
+        renderCard();
+        return texture;
       }
 
-      function draw() {
-        requestAnimationFrame(draw);
-        var rect = sectionEl.getBoundingClientRect();
-        // Skip work while Screen 3 is completely off-screen
-        if (rect.bottom < -50 || rect.top > window.innerHeight + 50) return;
-
-        resizeCanvas();
-        initParticles(false);
-
-        var now = Date.now();
-        var scaleFactor = currentFontSize / 145;
-        var hoverRadius = Math.max(60, 100 * Math.max(0.7, scaleFactor));
-        var clickRadius = Math.max(140, 250 * Math.max(0.7, scaleFactor));
-        var splashAge = now - mouse.clickTime;
-
-        ctx.clearRect(0, 0, w, h);
-
-        // Pass 1: Orange (#FF8533) liquid goo halo
-        if (gooBlurEl) {
-          gooBlurEl.setAttribute('stdDeviation', currentSpread.toFixed(2));
+      function createCurvedPlaneGeometry(width, height, bendPercent) {
+        const geo = new THREE.PlaneGeometry(width, height, 24, 1);
+        const pos = geo.attributes.position;
+        const bendFactor = (bendPercent / 100) * 0.45;
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i);
+          const u = (x / width) + 0.5;
+          const sag = (1.0 - Math.pow((u - 0.5) * 2, 2)) * bendFactor;
+          pos.setZ(i, sag);
         }
-        ctx.filter = 'url(#home3-goo-filter)';
-        ctx.fillStyle = ORANGE_COLOR;
-        ctx.beginPath();
-
-        var orangeR = currentSpread * 1.5;
-        for (var i = 0; i < particles.length; i++) {
-          var p = particles[i];
-          var dx = mouse.x - p.x;
-          var dy = mouse.y - p.y;
-          var dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < hoverRadius && dist > 0.01) {
-            var force = (hoverRadius - dist) / hoverRadius;
-            p.vx -= (dx / dist) * force * 2;
-            p.vy -= (dy / dist) * force * 2;
-          }
-          if (splashAge < 800) {
-            var cdx = p.x - mouse.clickX;
-            var cdy = p.y - mouse.clickY;
-            var cdist = Math.sqrt(cdx * cdx + cdy * cdy);
-            if (cdist < clickRadius && cdist > 0.1) {
-              var pushStrength = Math.pow((clickRadius - cdist) / clickRadius, 1.5) * (1 - splashAge / 800) * 6;
-              p.vx += (cdx / cdist) * pushStrength;
-              p.vy += (cdy / cdist) * pushStrength;
-            }
-          }
-          p.vx += (p.baseX - p.x) * 0.25;
-          p.vy += (p.baseY - p.y) * 0.25;
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vx *= 0.6;
-          p.vy *= 0.6;
-
-          ctx.moveTo(p.x + orangeR, p.y);
-          ctx.arc(p.x, p.y, orangeR, 0, Math.PI * 2);
-        }
-        ctx.fill();
-        ctx.filter = 'none';
-
-        // Pass 2: Crisp white (#ffffff) inner letter core
-        ctx.save();
-        ctx.fillStyle = WHITE_COLOR;
-        ctx.filter = 'blur(' + currentWhiteBlur.toFixed(2) + 'px) url(#home3-sharp-filter)';
-        ctx.beginPath();
-        var whiteR = currentSpread * 0.35;
-        for (var j = 0; j < particles.length; j++) {
-          var q = particles[j];
-          ctx.moveTo(q.x + whiteR, q.y);
-          ctx.arc(q.x, q.y, whiteR, 0, Math.PI * 2);
-        }
-        ctx.fill();
-        ctx.restore();
-
-        // Pass 3: "- jony ive" below main quote
-        ctx.save();
-        ctx.fillStyle = ORANGE_COLOR;
-        ctx.font = FONT_WEIGHT + ' ' + bottomFontSize + 'px ' + FONT_FAMILY;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'top';
-        ctx.fillText(BOTTOM_TEXT, w * 0.5, bottomTextY);
-        ctx.restore();
+        geo.computeVertexNormals();
+        return geo;
       }
 
-      resizeCanvas();
-      initParticles(true);
+      function createCardBorderGlowGeometry(cardW, cardH, margin, bendPercent) {
+        const glowW = cardW + margin * 2;
+        const glowH = cardH + margin * 2;
+        const geo = new THREE.PlaneGeometry(glowW, glowH, 32, 1);
+        const pos = geo.attributes.position;
+        const halfW = cardW * 0.5;
+        const bendFactor = (bendPercent / 100) * 0.45;
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i);
+          const absX = Math.abs(x);
+          let sag;
+          if (absX <= halfW) {
+            const normX = absX / halfW;
+            sag = (1.0 - normX * normX) * bendFactor;
+          } else {
+            // Smooth C1 tangent continuation beyond card edges
+            sag = -2.0 * bendFactor * ((absX - halfW) / halfW);
+          }
+          pos.setZ(i, sag);
+        }
+        return geo;
+      }
 
-      if (document.fonts && document.fonts.load) {
-        document.fonts.load(FONT_WEIGHT + ' 72px "snaga-unicase-display"').then(function() {
-          fontLoaded = true;
-          initParticles(true);
-        }).catch(function() {});
-        document.fonts.ready.then(function() {
-          fontLoaded = true;
-          initParticles(true);
+      function createCardBorderGlowMaterial(cardW, cardH, margin) {
+        return new THREE.ShaderMaterial({
+          uniforms: {
+            uCardSize: { value: new THREE.Vector2(cardW, cardH) },
+            uGlowSize: { value: new THREE.Vector2(cardW + margin * 2, cardH + margin * 2) },
+            uMargin: { value: margin },
+            uIntensity: { value: 1.0 }
+          },
+          vertexShader: [
+            'varying vec2 vUv;',
+            'void main() {',
+            '  vUv = uv;',
+            '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+            '}'
+          ].join('\n'),
+          fragmentShader: [
+            'uniform vec2 uCardSize;',
+            'uniform vec2 uGlowSize;',
+            'uniform float uMargin;',
+            'uniform float uIntensity;',
+            'varying vec2 vUv;',
+            'void main() {',
+            '  vec2 p = (vUv - 0.5) * uGlowSize;',
+            '  vec2 d = abs(p) - uCardSize * 0.5;',
+            '  float distOut = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);',
+            '  if (distOut < -0.002) discard;',
+            '  float dPos = max(distOut, 0.0);',
+            '  float tightRim = exp(-dPos * 16.0) * 0.36;',
+            '  float midGlow = exp(-dPos * 6.2) * 0.17;',
+            '  float deepGlow = exp(-dPos * 2.7) * 0.08;',
+            '  float edgeTaper = 1.0 - smoothstep(uMargin * 0.25, uMargin, dPos);',
+            '  float alpha = clamp((tightRim + midGlow + deepGlow) * edgeTaper * uIntensity, 0.0, 0.72);',
+            '  if (alpha < 0.002) discard;',
+            '  vec3 glowColor = mix(vec3(1.0, 0.99, 0.97), vec3(0.76, 0.85, 1.0), clamp(dPos / (uMargin * 0.75), 0.0, 1.0));',
+            '  gl_FragColor = vec4(glowColor, alpha);',
+            '}'
+          ].join('\n'),
+          transparent: true,
+          depthWrite: false,
+          depthTest: true,
+          side: THREE.DoubleSide
         });
       }
 
-      window.addEventListener('resize', function() {
-        resizeCanvas();
-        initParticles(true);
+      const cardMeshes = [];
+      const totalCards = SHOWCASE_IMAGES.length;
+      const cardW = 2.05;
+      const cardH = 2.56;
+      const glowMargin = 0.62;
+      const sharedGlowGeo = createCardBorderGlowGeometry(cardW, cardH, glowMargin, CONFIG.cardCurvature);
+      for (let i = 0; i < totalCards; i++) {
+        const cardTexture = createCardTexture(SHOWCASE_IMAGES[i]);
+        const geo = createCurvedPlaneGeometry(cardW, cardH, CONFIG.cardCurvature);
+        const mat = new THREE.MeshBasicMaterial({
+          map: cardTexture,
+          side: THREE.DoubleSide,
+          transparent: false,
+          depthWrite: true,
+          depthTest: true,
+          toneMapped: false
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        const glowMesh = new THREE.Mesh(sharedGlowGeo, createCardBorderGlowMaterial(cardW, cardH, glowMargin));
+        glowMesh.raycast = function() {};
+        mesh.add(glowMesh);
+        mesh.userData = { index: i, currentHover: 0, glowMesh: glowMesh };
+        ringPivot.add(mesh);
+        cardMeshes.push(mesh);
+      }
+
+      let currentAngle = 0;
+      let targetAngle = 0;
+      let isDragging = false;
+      let startPointerX = 0;
+      let startAngle = 0;
+      let dragVelocity = 0;
+      let lastPointerX = 0;
+      let lastPointerTime = 0;
+      let hoveredCardIndex = -1;
+      let lastScrollY = window.scrollY;
+
+      function updateCardPositions() {
+        const radius = CONFIG.ringRadius;
+        const elevation = CONFIG.cardElevation;
+        const tiltX = CONFIG.ringTiltX * (Math.PI / 180);
+        const tiltY = CONFIG.ringTiltY * (Math.PI / 180);
+
+        ringPivot.rotation.x = tiltX;
+        ringPivot.rotation.y = tiltY;
+        ringPivot.rotation.z = -tiltX * 0.15;
+
+        for (let i = 0; i < totalCards; i++) {
+          const mesh = cardMeshes[i];
+          const theta = (i / totalCards) * Math.PI * 2 + currentAngle;
+          const x = Math.sin(theta) * radius;
+          const z = Math.cos(theta) * radius;
+          const y = -Math.cos(theta) * elevation;
+
+          mesh.position.set(x, y, z);
+          mesh.rotation.y = theta + Math.PI / 2;
+
+          const normalizedDepth = (z + radius) / (2 * radius);
+          const brightness = THREE.MathUtils.lerp(0.55, 1.0, normalizedDepth);
+          mesh.material.color.setRGB(brightness, brightness, brightness);
+
+          const isHovered = (hoveredCardIndex === i);
+          mesh.userData.currentHover = THREE.MathUtils.lerp(mesh.userData.currentHover, isHovered ? 1 : 0, 0.12);
+          const hoverScale = 1.0 + mesh.userData.currentHover * 0.08;
+          mesh.scale.set(hoverScale, hoverScale, hoverScale);
+          if (mesh.userData.glowMesh) {
+            mesh.userData.glowMesh.material.uniforms.uIntensity.value =
+              brightness * (0.72 + 0.28 * normalizedDepth + mesh.userData.currentHover * 0.28);
+          }
+        }
+      }
+
+      const mouse = new THREE.Vector2();
+      const raycaster = new THREE.Raycaster();
+
+      function getPointerCoords(e) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        const touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
+        const clientX = touch ? touch.clientX : 0;
+        const clientY = touch ? touch.clientY : 0;
+        return {
+          clientX: clientX,
+          clientY: clientY,
+          ndcX: ((clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1,
+          ndcY: -((clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1
+        };
+      }
+
+      function focusCardByIndex(targetIdx) {
+        let desiredAngle = -((targetIdx / totalCards) * Math.PI * 2);
+        while (desiredAngle - currentAngle > Math.PI) desiredAngle -= Math.PI * 2;
+        while (desiredAngle - currentAngle < -Math.PI) desiredAngle += Math.PI * 2;
+        targetAngle = desiredAngle;
+      }
+
+      stageEl.addEventListener('mousedown', function(e) {
+        isDragging = true;
+        const coords = getPointerCoords(e);
+        startPointerX = coords.clientX;
+        lastPointerX = coords.clientX;
+        startAngle = targetAngle;
+        dragVelocity = 0;
+        lastPointerTime = performance.now();
+        stageEl.style.cursor = 'grabbing';
       });
 
-      requestAnimationFrame(draw);
+      window.addEventListener('mousemove', function(e) {
+        const rect = sectionEl.getBoundingClientRect();
+        if (!isDragging && (rect.bottom < 0 || rect.top > window.innerHeight)) return;
+        const coords = getPointerCoords(e);
+        mouse.set(coords.ndcX, coords.ndcY);
+
+        if (isDragging) {
+          stageEl.style.cursor = 'grabbing';
+          const deltaX = coords.clientX - startPointerX;
+          targetAngle = startAngle + deltaX * CONFIG.scrollSensitivity * 0.0035;
+          const now = performance.now();
+          const dt = Math.max(now - lastPointerTime, 1);
+          dragVelocity = (coords.clientX - lastPointerX) / dt;
+          lastPointerX = coords.clientX;
+          lastPointerTime = now;
+        } else {
+          raycaster.setFromCamera(mouse, camera);
+          const hits = raycaster.intersectObjects(cardMeshes);
+          hoveredCardIndex = hits.length > 0 ? hits[0].object.userData.index : -1;
+          stageEl.style.cursor = hoveredCardIndex >= 0 ? 'pointer' : 'grab';
+        }
+      }, { passive: true });
+
+      window.addEventListener('mouseup', function(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        stageEl.style.cursor = hoveredCardIndex >= 0 ? 'pointer' : 'grab';
+        targetAngle += dragVelocity * CONFIG.scrollSensitivity * 0.08;
+        const coords = getPointerCoords(e);
+        if (Math.abs(coords.clientX - startPointerX) < 8) {
+          mouse.set(coords.ndcX, coords.ndcY);
+          raycaster.setFromCamera(mouse, camera);
+          const hits = raycaster.intersectObjects(cardMeshes);
+          if (hits.length > 0) focusCardByIndex(hits[0].object.userData.index);
+        }
+      });
+
+      stageEl.addEventListener('touchstart', function(e) {
+        isDragging = true;
+        const coords = getPointerCoords(e);
+        startPointerX = coords.clientX;
+        lastPointerX = coords.clientX;
+        startAngle = targetAngle;
+        dragVelocity = 0;
+        lastPointerTime = performance.now();
+      }, { passive: true });
+
+      stageEl.addEventListener('touchmove', function(e) {
+        if (!isDragging) return;
+        const coords = getPointerCoords(e);
+        const deltaX = coords.clientX - startPointerX;
+        targetAngle = startAngle + deltaX * CONFIG.scrollSensitivity * 0.0035;
+        const now = performance.now();
+        const dt = Math.max(now - lastPointerTime, 1);
+        dragVelocity = (coords.clientX - lastPointerX) / dt;
+        lastPointerX = coords.clientX;
+        lastPointerTime = now;
+      }, { passive: true });
+
+      stageEl.addEventListener('touchend', function() {
+        if (!isDragging) return;
+        isDragging = false;
+        targetAngle += dragVelocity * CONFIG.scrollSensitivity * 0.08;
+      }, { passive: true });
+
+      // Gentle page-scroll coupling without blocking vertical scrolling
+      window.addEventListener('scroll', function() {
+        const y = window.scrollY;
+        const dy = y - lastScrollY;
+        lastScrollY = y;
+        const rect = sectionEl.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) {
+          targetAngle -= dy * CONFIG.scrollSensitivity * 0.0018;
+        }
+      }, { passive: true });
+
+      window.addEventListener('resize', function() {
+        const w = Math.max(stageEl.clientWidth || window.innerWidth, 300);
+        const h = Math.max(stageEl.clientHeight || window.innerHeight, 300);
+        renderer.setSize(w, h);
+        updateCameraPlacement(w, h);
+      });
+
+      if (document.fonts && document.fonts.load) {
+        document.fonts.load('400 28px "cormorantgaramond"').then(function() {
+          for (let i = 0; i < cardRenderCallbacks.length; i++) cardRenderCallbacks[i]();
+        }).catch(function() {});
+      }
+
+      const clock = new THREE.Clock();
+      function animateCards() {
+        requestAnimationFrame(animateCards);
+        const rect = sectionEl.getBoundingClientRect();
+        if (rect.bottom < -60 || rect.top > window.innerHeight + 60) {
+          clock.getDelta();
+          return;
+        }
+
+        const delta = Math.min(0.05, clock.getDelta());
+        const elapsed = clock.getElapsedTime();
+
+        if (!isDragging) {
+          targetAngle += CONFIG.autoDriftSpeed * 0.18 * delta;
+        }
+        currentAngle = THREE.MathUtils.lerp(currentAngle, targetAngle, Math.min(1, delta * 5.2));
+        updateCardPositions();
+
+        const pos = dustGeo.attributes.position.array;
+        for (let i = 0; i < DUST_COUNT; i++) {
+          pos[i * 3 + 1] += dustSpeeds[i];
+          pos[i * 3] += Math.sin(elapsed * 0.5 + i) * 0.002;
+          if (pos[i * 3 + 1] > 4) pos[i * 3 + 1] = -4;
+        }
+        dustGeo.attributes.position.needsUpdate = true;
+
+        renderer.render(scene, camera);
+      }
+
+      requestAnimationFrame(animateCards);
     })();
   </script>
 
@@ -1974,20 +2247,25 @@ animate();
       var focusInnerEl = document.getElementById('focus-lens-inner');
       var spotEl = document.getElementById('cinematic-spotlight');
       var spotMoverEl = document.getElementById('spot-mover');
-      var maskPathEl = document.getElementById('grey-trace-mask-path');
-      var headDotEl = document.getElementById('grey-trace-head');
-      var nodeDots = document.querySelectorAll('#spread-trace-svg .grey-trace-node');
+      var helperPathEl = document.getElementById('grey-trace-helper-path');
+      var traceCanvas = document.getElementById('grey-trace-canvas');
+      var traceCtx = traceCanvas ? traceCanvas.getContext('2d') : null;
       var vignetteEl = document.querySelector('#drum-spotlight .book-vignette');
-      if (!sectionEl || !viewportEl || !bookEl || !spotEl || !spotMoverEl || !maskPathEl) return;
+      if (!sectionEl || !viewportEl || !bookEl || !spotEl || !spotMoverEl || !helperPathEl) return;
 
-      // Bake the 6.16MB SVG once onto high-DPI sharp (2732x1536) and blurred (910x512) canvases
-      // so scroll zooming runs at native 120fps without runtime SVG tessellation or CSS blur filters.
+      // Bake the 6.16MB SVG once onto sharp (2048x1152 desktop / 1366x768 mobile) & blurred canvases
+      // so scroll zooming runs at native 60/120fps on any device without SVG tessellation or blur filters.
       (function bakeSpreadCanvases() {
         var sharpImg = document.getElementById('spread-img-sharp');
         var blurImg = document.getElementById('spread-img-blur');
         var sharpCanvas = document.getElementById('spread-sharp-canvas');
         var blurCanvas = document.getElementById('spread-blur-canvas');
         if (!sharpImg || !sharpCanvas || !blurCanvas) return;
+
+        if ((window.innerWidth || 1280) <= 900) {
+          sharpCanvas.width = 1366;
+          sharpCanvas.height = 768;
+        }
 
         function paint() {
           try {
@@ -2040,12 +2318,8 @@ animate();
       function easeOutPower2(t) { return 1 - Math.pow(1 - t, 2); }
       function dampFactor(speed, dt) { return 1 - Math.exp(-speed * dt); }
 
-      // Compute exact arc-length fractions for milestone nodes so the grey line tip
-      // reaches every dot in lockstep with the spotlight, matching bajkamalsingh.me
-      var totalPathLen = maskPathEl.getTotalLength();
-      maskPathEl.style.strokeDasharray = String(totalPathLen);
-      maskPathEl.style.strokeDashoffset = String(totalPathLen);
-
+      // Pre-sample the grey trace path into a fast 260-point LUT once at startup
+      var totalPathLen = helperPathEl.getTotalLength();
       var NODE_PTS = [
         [204, 164],
         [474, 392],
@@ -2054,28 +2328,80 @@ animate();
         [1174, 248],
         [1056, 552]
       ];
+      var LUT_N = 260;
+      var traceLut = [];
       var nodeFracs = [];
-      (function computeNodeFractions() {
-        var samples = [];
-        var NS = 1000;
-        for (var i = 0; i <= NS; i++) {
-          var l = (i / NS) * totalPathLen;
-          var pt = maskPathEl.getPointAtLength(l);
-          samples.push({ l: l, x: pt.x, y: pt.y });
+      (function buildTraceLut() {
+        for (var i = 0; i <= LUT_N; i++) {
+          var l = (i / LUT_N) * totalPathLen;
+          var pt = helperPathEl.getPointAtLength(l);
+          traceLut.push({ x: pt.x, y: pt.y });
         }
         var searchIdx = 0;
         for (var n = 0; n < NODE_PTS.length; n++) {
           var tx = NODE_PTS[n][0], ty = NODE_PTS[n][1];
           var bestD = Infinity, bestI = searchIdx;
-          for (var j = searchIdx; j < samples.length; j++) {
-            var dx = samples[j].x - tx, dy = samples[j].y - ty;
+          for (var j = searchIdx; j < traceLut.length; j++) {
+            var dx = traceLut[j].x - tx, dy = traceLut[j].y - ty;
             var d = dx * dx + dy * dy;
             if (d < bestD) { bestD = d; bestI = j; }
           }
           searchIdx = bestI;
-          nodeFracs.push(samples[bestI].l / totalPathLen);
+          nodeFracs.push(bestI / LUT_N);
         }
       })();
+
+      function renderGreyTrace(frac, visList) {
+        if (!traceCtx || !traceLut.length) return;
+        traceCtx.clearRect(0, 0, BOOK_W, BOOK_H);
+        if (frac <= 0.004) return;
+        var exactIdx = clamp01(frac) * LUT_N;
+        var maxIdx = Math.floor(exactIdx);
+        var subT = exactIdx - maxIdx;
+        var tip = maxIdx < LUT_N
+          ? { x: lerp(traceLut[maxIdx].x, traceLut[maxIdx + 1].x, subT), y: lerp(traceLut[maxIdx].y, traceLut[maxIdx + 1].y, subT) }
+          : traceLut[LUT_N];
+
+        traceCtx.save();
+        traceCtx.lineCap = 'round';
+        traceCtx.lineJoin = 'round';
+        traceCtx.beginPath();
+        traceCtx.moveTo(traceLut[0].x, traceLut[0].y);
+        for (var i = 1; i <= maxIdx; i++) {
+          traceCtx.lineTo(traceLut[i].x, traceLut[i].y);
+        }
+        traceCtx.lineTo(tip.x, tip.y);
+
+        traceCtx.strokeStyle = 'rgba(140, 146, 156, 0.24)';
+        traceCtx.lineWidth = 5.5;
+        traceCtx.stroke();
+
+        traceCtx.setLineDash([4, 7]);
+        traceCtx.strokeStyle = 'rgba(92, 98, 108, 0.92)';
+        traceCtx.lineWidth = 2.6;
+        traceCtx.stroke();
+        traceCtx.setLineDash([]);
+
+        for (var k = 0; k < NODE_PTS.length; k++) {
+          var nv = visList ? visList[k] : (frac >= nodeFracs[k] + 0.008 ? 1 : 0);
+          if (nv > 0.01) {
+            var ev = easeOutPower2(clamp01(nv));
+            var nPt = traceLut[Math.min(LUT_N, Math.round(nodeFracs[k] * LUT_N))];
+            traceCtx.fillStyle = 'rgba(115, 121, 130, ' + (0.9 * ev).toFixed(3) + ')';
+            traceCtx.beginPath();
+            traceCtx.arc(nPt.x, nPt.y, lerp(1.6, 5.0, ev), 0, Math.PI * 2);
+            traceCtx.fill();
+          }
+        }
+        if (frac > 0.01 && frac < 0.99) {
+          traceCtx.fillStyle = 'rgba(79, 84, 93, 0.9)';
+          traceCtx.beginPath();
+          traceCtx.arc(tip.x, tip.y, 5.5, 0, Math.PI * 2);
+          traceCtx.fill();
+        }
+        traceCtx.restore();
+        return tip;
+      }
 
       // Scroll stops mapped to port light svgff-02finall.svg:
       // 0.00 -> 0.14: Tilted open spread rises & zooms smoothly into view
@@ -2120,8 +2446,9 @@ animate();
       var camPxY = 64;
       var lastTime = performance.now();
 
-      var lastDrawnLen = -1;
-      var lastTipPt = maskPathEl.getPointAtLength(0);
+      var lastDrawnFrac = -1;
+      var lastTipPt = traceLut[0] || { x: 204, y: 164 };
+      var nodeVis = NODE_PTS.map(function() { return 0; });
       var isSettled = false;
       window.addEventListener('resize', function() { isSettled = false; }, { passive: true });
 
@@ -2153,9 +2480,8 @@ animate();
         // Entry phase (0.00 -> 0.14): tilted open spread glides & zooms into view
         var entryT = easeInOut(clamp01(curP / 0.14));
         var entryPushZoom = easeInOut(clamp01((curP - 0.03) / 0.14));
-        // Symmetric 3D Out phase (0.87 -> 1.00): holds briefly on STILL LEARNING, then pulls back & tilts away cleanly
+        // Symmetric 3D Out phase (0.87 -> 1.00): holds briefly on STILL LEARNING, then pulls back & tilts away while staying visible
         var exitT = easeInOut(clamp01((curP - 0.87) / 0.13));
-        var exitFadeT = easeInOut(clamp01((curP - 0.935) / 0.065));
 
         var zoomIn = lerp(0.88, openZoom, entryPushZoom);
         var zoom = lerp(zoomIn, 0.80, exitT);
@@ -2170,19 +2496,26 @@ animate();
         var targetPathFrac = curP < 0.06 ? 0 : lerp(0.02, beat.pathFrac, clamp01((curP - 0.06) / 0.08));
         curPathFrac += (targetPathFrac - curPathFrac) * followEase;
 
-        // Draw progressive grey dotted line only when arc length moves meaningfully
-        var drawnLen = clamp01(curPathFrac) * totalPathLen;
-        if (Math.abs(drawnLen - lastDrawnLen) > 0.4) {
-          lastDrawnLen = drawnLen;
-          maskPathEl.style.strokeDashoffset = (totalPathLen - drawnLen).toFixed(2);
-          lastTipPt = maskPathEl.getPointAtLength(drawnLen);
-          headDotEl.setAttribute('cx', lastTipPt.x.toFixed(1));
-          headDotEl.setAttribute('cy', lastTipPt.y.toFixed(1));
-          headDotEl.setAttribute('opacity', curPathFrac > 0.01 && curPathFrac < 0.99 ? '0.9' : '0');
-
-          for (var i = 0; i < nodeDots.length; i++) {
-            nodeDots[i].setAttribute('opacity', curPathFrac >= nodeFracs[i] - 0.008 ? '0.92' : '0');
+        // Smoothly ease each milestone dot in once passed rather than popping abruptly
+        var anyNodeAnimating = false;
+        var nodeEase = dampFactor(3.4, dt);
+        for (var k = 0; k < NODE_PTS.length; k++) {
+          var targetVis = curPathFrac >= nodeFracs[k] + 0.008 ? 1 : 0;
+          var visDiff = targetVis - nodeVis[k];
+          if (Math.abs(visDiff) > 0.004) {
+            nodeVis[k] += visDiff * nodeEase;
+            anyNodeAnimating = true;
+          } else if (nodeVis[k] !== targetVis) {
+            nodeVis[k] = targetVis;
+            anyNodeAnimating = true;
           }
+        }
+
+        // Draw progressive grey dotted line onto dedicated off-mask canvas only when progress or node reveal changes
+        if (Math.abs(curPathFrac - lastDrawnFrac) > 0.0015 || anyNodeAnimating) {
+          lastDrawnFrac = curPathFrac;
+          var nextTip = renderGreyTrace(curPathFrac, nodeVis);
+          if (nextTip) lastTipPt = nextTip;
         }
         var tipPt = lastTipPt;
 
@@ -2199,6 +2532,7 @@ animate();
         camPxY += (targetCamY - camPxY) * camEase;
 
         isSettled =
+          !anyNodeAnimating &&
           Math.abs(pDiff) < 0.0002 &&
           Math.abs(beat.spotX - curSpotX) < 0.015 &&
           Math.abs(beat.spotY - curSpotY) < 0.015 &&
@@ -2213,7 +2547,7 @@ animate();
         var tiltY = lerp(baseTiltY, 8, exitT);
         var tiltZ = lerp(baseTiltZ, -3, exitT);
 
-        var bookOpacity = lerp(lerp(0.56, 1.0, easeOutPower2(clamp01(curP / 0.08))), 0.0, exitFadeT);
+        var bookOpacity = lerp(lerp(0.68, 1.0, easeOutPower2(clamp01(curP / 0.08))), 0.68, exitT);
 
         // Clean single-pass spotlight with restrained bloom
         var spotOpacity = lerp(lerp(0.76, 0.90, clamp01(curP / 0.14)), 0.62, exitT);
