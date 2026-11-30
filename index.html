@@ -21,6 +21,13 @@
       src: url("./vendor/cormorantgaramond.woff2") format("woff2");
       font-display: swap;
     }
+    @font-face {
+      font-family: "aether";
+      font-style: normal;
+      font-weight: 400;
+      src: url("./vendor/aether.latin.woff2") format("woff2");
+      font-display: swap;
+    }
 
 
 
@@ -60,6 +67,20 @@
       pointer-events: none;
     }
     canvas { display: block; background: transparent; }
+    #cursor-trail-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+      display: block;
+    }
+    @media (pointer: fine) {
+      html, body, a, button, [role="button"], #home-2, #circle-cards-stage, canvas {
+        cursor: none !important;
+      }
+    }
 
     /* Screen 1: Pure black hero veil fading slowly on scroll to reveal Screen 2 */
     #hero-veil {
@@ -2584,6 +2605,371 @@ animate();
       }
 
       requestAnimationFrame(updateBook);
+    })();
+  </script>
+
+  <canvas id="cursor-trail-canvas" aria-hidden="true"></canvas>
+  <script>
+    (function() {
+      var trailCanvas = document.getElementById('cursor-trail-canvas');
+      if (!trailCanvas) return;
+      var trailCtx = trailCanvas.getContext('2d');
+      if (!trailCtx) return;
+
+      var TRAIL_CFG = {
+        text: 'dESIGNER??',
+        baseFontSize: 11,
+        refFontSize: 73,
+        letterSpacing: 1,
+        fontFamily: 'aether',
+        fontStyle: 'normal',
+        fontWeight: 400,
+        textColor: '#020101',
+        showHighlight: true,
+        highlightColor: '#E9E6E6',
+        padX: 5,
+        padY: 4,
+        followSpeed: 0.17,
+        stiffness: 8,
+        resolution: 180
+      };
+
+      var dpr = 1;
+      var viewW = window.innerWidth;
+      var viewH = window.innerHeight;
+      var fontSize = TRAIL_CFG.baseFontSize;
+      var scale = fontSize / TRAIL_CFG.refFontSize;
+      var effLetterSpacing = TRAIL_CFG.letterSpacing * scale;
+      var effPadX = TRAIL_CFG.padX * scale;
+      var effPadY = TRAIL_CFG.padY * scale;
+      var mouse = { x: viewW * 0.5, y: viewH * 0.5 };
+      var hasPointer = false;
+      var showDot = false;
+      var dotRadius = 5.5;
+      var targetDotRadius = 5.5;
+      var isPointerDown = false;
+      var isHoverInteractive = false;
+      var trailAlpha = 0;
+      var targetAlpha = 0;
+      var touchFadeTimer = null;
+      var running = false;
+      var metricsDirty = true;
+
+      var res = TRAIL_CFG.resolution;
+      var points = new Array(res);
+      var segDx = new Float32Array(res - 1);
+      var segDy = new Float32Array(res - 1);
+      var segLen = new Float32Array(res - 1);
+      var segAngle = new Float32Array(res - 1);
+      var segCum = new Float32Array(res);
+      for (var i = 0; i < res; i++) {
+        points[i] = { x: mouse.x, y: mouse.y };
+      }
+
+      var charMetrics = [];
+      var totalWidth = 0;
+      var spacingOverride = 0;
+
+      function computeFontSize() {
+        return Math.round(Math.min(TRAIL_CFG.baseFontSize, Math.max(9, viewW * 0.0062)));
+      }
+
+      function syncCanvasSize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        viewW = Math.max(1, window.innerWidth);
+        viewH = Math.max(1, window.innerHeight);
+        var nextFont = computeFontSize();
+        if (nextFont !== fontSize) {
+          fontSize = nextFont;
+          metricsDirty = true;
+        }
+        var targetW = Math.round(viewW * dpr);
+        var targetH = Math.round(viewH * dpr);
+        if (trailCanvas.width !== targetW || trailCanvas.height !== targetH) {
+          trailCanvas.width = targetW;
+          trailCanvas.height = targetH;
+        }
+        trailCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        metricsDirty = true;
+      }
+
+      function rebuildMetrics() {
+        fontSize = computeFontSize();
+        scale = fontSize / TRAIL_CFG.refFontSize;
+        effLetterSpacing = TRAIL_CFG.letterSpacing * scale;
+        effPadX = Math.max(0.8, TRAIL_CFG.padX * scale);
+        effPadY = Math.max(0.8, TRAIL_CFG.padY * scale);
+        trailCtx.font = TRAIL_CFG.fontStyle + ' ' + TRAIL_CFG.fontWeight + ' ' + fontSize + 'px ' + TRAIL_CFG.fontFamily + ', sans-serif';
+        var chars = TRAIL_CFG.text.split('');
+        charMetrics = new Array(chars.length);
+        totalWidth = 0;
+        for (var i = 0; i < chars.length; i++) {
+          var w = trailCtx.measureText(chars[i]).width;
+          charMetrics[i] = { char: chars[i], width: w, startDist: totalWidth };
+          totalWidth += w + effLetterSpacing;
+        }
+        if (chars.length > 0) totalWidth -= effLetterSpacing;
+        var est = trailCtx.measureText(TRAIL_CFG.text).width + effLetterSpacing * chars.length + effPadX * 2;
+        spacingOverride = (est / Math.max(1, res - 1)) * 1.1;
+        metricsDirty = false;
+      }
+
+      function ensureRunning() {
+        if (!running && !document.hidden) {
+          running = true;
+          requestAnimationFrame(frame);
+        }
+      }
+
+      function activatePointer(x, y) {
+        mouse.x = x;
+        mouse.y = y;
+        if (!hasPointer) {
+          hasPointer = true;
+          for (var i = 0; i < res; i++) {
+            points[i].x = x;
+            points[i].y = y;
+          }
+        }
+        targetAlpha = 1;
+        ensureRunning();
+      }
+
+      window.addEventListener('mousemove', function(e) {
+        if (touchFadeTimer) { clearTimeout(touchFadeTimer); touchFadeTimer = null; }
+        showDot = true;
+        var tgt = e.target;
+        isHoverInteractive = !!(tgt && tgt.closest && tgt.closest('a, button, [role="button"]'));
+        targetDotRadius = isPointerDown ? 4.2 : (isHoverInteractive ? 7.5 : 5.5);
+        activatePointer(e.clientX, e.clientY);
+      }, { passive: true });
+
+      window.addEventListener('mousedown', function() {
+        isPointerDown = true;
+        targetDotRadius = 4.2;
+        ensureRunning();
+      }, { passive: true });
+
+      window.addEventListener('mouseup', function() {
+        isPointerDown = false;
+        targetDotRadius = isHoverInteractive ? 7.5 : 5.5;
+        ensureRunning();
+      }, { passive: true });
+
+      document.addEventListener('mouseleave', function() {
+        targetAlpha = 0;
+        isPointerDown = false;
+        ensureRunning();
+      }, { passive: true });
+
+      window.addEventListener('touchstart', function(e) {
+        if (!e.touches || !e.touches[0]) return;
+        showDot = false;
+        if (touchFadeTimer) { clearTimeout(touchFadeTimer); touchFadeTimer = null; }
+        activatePointer(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+
+      window.addEventListener('touchmove', function(e) {
+        if (!e.touches || !e.touches[0]) return;
+        showDot = false;
+        if (touchFadeTimer) { clearTimeout(touchFadeTimer); touchFadeTimer = null; }
+        activatePointer(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+
+      window.addEventListener('touchend', function() {
+        if (touchFadeTimer) clearTimeout(touchFadeTimer);
+        touchFadeTimer = setTimeout(function() {
+          targetAlpha = 0;
+          ensureRunning();
+        }, 550);
+      }, { passive: true });
+
+      window.addEventListener('touchcancel', function() {
+        targetAlpha = 0;
+        ensureRunning();
+      }, { passive: true });
+
+      window.addEventListener('resize', function() {
+        syncCanvasSize();
+        ensureRunning();
+      }, { passive: true });
+
+      syncCanvasSize();
+      if (document.fonts && document.fonts.load) {
+        document.fonts.load('400 73px "aether"').then(function() {
+          metricsDirty = true;
+          if (hasPointer) ensureRunning();
+        }).catch(function() {});
+      }
+
+      function sampleRibbonAt(dist, state, firstAngle) {
+        if (dist <= 0) {
+          return { x: points[0].x, y: points[0].y, angle: firstAngle };
+        }
+        var lastSegIdx = res - 2;
+        while (state.idx < lastSegIdx && segCum[state.idx + 1] < dist) {
+          state.idx++;
+        }
+        var idx = state.idx;
+        var len = segLen[idx];
+        if (len < 0.0001) {
+          return { x: points[idx].x, y: points[idx].y, angle: segAngle[idx] };
+        }
+        var t = (dist - segCum[idx]) / len;
+        if (t > 1) t = 1;
+        return {
+          x: points[idx].x + segDx[idx] * t,
+          y: points[idx].y + segDy[idx] * t,
+          angle: segAngle[idx]
+        };
+      }
+
+      function frame() {
+        if (document.hidden) {
+          running = false;
+          return;
+        }
+        if (metricsDirty) rebuildMetrics();
+
+        // Smooth fade in/out so dead-start hero stays clean before pointer enters
+        var alphaDiff = targetAlpha - trailAlpha;
+        if (Math.abs(alphaDiff) > 0.004) {
+          trailAlpha += alphaDiff * 0.16;
+        } else {
+          trailAlpha = targetAlpha;
+        }
+
+        if (trailAlpha <= 0.003 && targetAlpha === 0) {
+          trailAlpha = 0;
+          trailCtx.clearRect(0, 0, viewW, viewH);
+          running = false;
+          return;
+        }
+
+        var effStiffness = Math.max(TRAIL_CFG.stiffness * scale, spacingOverride);
+        var headDx = (mouse.x - points[0].x) * TRAIL_CFG.followSpeed;
+        var headDy = (mouse.y - points[0].y) * TRAIL_CFG.followSpeed;
+        points[0].x += headDx;
+        points[0].y += headDy;
+
+        var maxMove = Math.abs(headDx) + Math.abs(headDy);
+        segCum[0] = 0;
+        var lastKnownAngle = 0;
+        var firstAngle = 0;
+        var foundFirstAngle = false;
+
+        for (var i = 1; i < res; i++) {
+          var p1 = points[i - 1];
+          var p2 = points[i];
+          var dx = p1.x - p2.x;
+          var dy = p1.y - p2.y;
+          var dist = Math.sqrt(dx * dx + dy * dy);
+          if (Math.abs(dist - effStiffness) > 0.01) {
+            var angle = Math.atan2(dy, dx);
+            var nx = p1.x - Math.cos(angle) * effStiffness;
+            var ny = p1.y - Math.sin(angle) * effStiffness;
+            var md = Math.abs(nx - p2.x) + Math.abs(ny - p2.y);
+            if (md > maxMove) maxMove = md;
+            p2.x = nx;
+            p2.y = ny;
+          }
+
+          var sdx = p2.x - p1.x;
+          var sdy = p2.y - p1.y;
+          var slen = Math.sqrt(sdx * sdx + sdy * sdy);
+          var sang = slen >= 0.0001 ? Math.atan2(sdy, sdx) : lastKnownAngle;
+          if (slen >= 0.0001) {
+            lastKnownAngle = sang;
+            if (!foundFirstAngle) {
+              firstAngle = sang;
+              foundFirstAngle = true;
+            }
+          }
+          segDx[i - 1] = sdx;
+          segDy[i - 1] = sdy;
+          segLen[i - 1] = slen;
+          segAngle[i - 1] = sang;
+          segCum[i] = segCum[i - 1] + slen;
+        }
+
+        trailCtx.clearRect(0, 0, viewW, viewH);
+        trailCtx.save();
+        trailCtx.globalAlpha = trailAlpha;
+        trailCtx.font = TRAIL_CFG.fontStyle + ' ' + TRAIL_CFG.fontWeight + ' ' + fontSize + 'px ' + TRAIL_CFG.fontFamily + ', sans-serif';
+        trailCtx.textAlign = 'center';
+        trailCtx.textBaseline = 'middle';
+
+        var trailGap = 6 + fontSize * 0.5 + effPadY + Math.max(dotRadius, 5.5);
+
+        // Continuous highlight ribbon (offset behind the white dot cursor)
+        if (TRAIL_CFG.showHighlight && TRAIL_CFG.text.trim() !== '') {
+          trailCtx.beginPath();
+          trailCtx.lineCap = 'round';
+          trailCtx.lineJoin = 'round';
+          trailCtx.strokeStyle = TRAIL_CFG.highlightColor;
+          trailCtx.lineWidth = fontSize + effPadY * 2;
+
+          var hlState = { idx: 0 };
+          var step = Math.max(1.2, 5 * scale);
+          var startD = trailGap - effPadX;
+          var endD = trailGap + totalWidth + effPadX;
+          for (var d = startD; d <= endD; d += step) {
+            var pos = sampleRibbonAt(d > 0 ? d : 0, hlState, firstAngle);
+            if (d === startD) trailCtx.moveTo(pos.x, pos.y);
+            else trailCtx.lineTo(pos.x, pos.y);
+          }
+          var endPos = sampleRibbonAt(endD, hlState, firstAngle);
+          trailCtx.lineTo(endPos.x, endPos.y);
+          trailCtx.stroke();
+        }
+
+        // Flowing characters rotated smoothly along the trail behind the dot
+        trailCtx.fillStyle = TRAIL_CFG.textColor;
+        var chState = { idx: 0 };
+        for (var c = 0; c < charMetrics.length; c++) {
+          var m = charMetrics[c];
+          var centerDist = trailGap + m.startDist + m.width * 0.5;
+          var cPos = sampleRibbonAt(centerDist, chState, firstAngle);
+          trailCtx.save();
+          trailCtx.translate(cPos.x, cPos.y);
+          trailCtx.rotate(cPos.angle);
+          trailCtx.fillText(m.char, 0, 0);
+          trailCtx.restore();
+        }
+
+        // Crisp white dot cursor leading the ribbon trail
+        var dotDiff = targetDotRadius - dotRadius;
+        if (Math.abs(dotDiff) > 0.04) dotRadius += dotDiff * 0.24;
+        else dotRadius = targetDotRadius;
+
+        if (showDot) {
+          trailCtx.save();
+          trailCtx.beginPath();
+          trailCtx.arc(mouse.x, mouse.y, dotRadius, 0, Math.PI * 2);
+          trailCtx.shadowColor = 'rgba(255, 255, 255, 0.78)';
+          trailCtx.shadowBlur = 10;
+          trailCtx.fillStyle = '#FFFFFF';
+          trailCtx.fill();
+          trailCtx.shadowBlur = 0;
+          trailCtx.strokeStyle = 'rgba(10, 10, 12, 0.38)';
+          trailCtx.lineWidth = 0.85;
+          trailCtx.stroke();
+          trailCtx.restore();
+        }
+
+        trailCtx.restore();
+
+        var settled = Math.abs(targetAlpha - trailAlpha) < 0.004 &&
+                      Math.abs(targetDotRadius - dotRadius) < 0.04 &&
+                      Math.abs(mouse.x - points[0].x) < 0.06 &&
+                      Math.abs(mouse.y - points[0].y) < 0.06 &&
+                      maxMove < 0.03;
+        if (settled) {
+          running = false;
+        } else {
+          requestAnimationFrame(frame);
+        }
+      }
     })();
   </script>
 </body>
