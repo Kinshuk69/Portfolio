@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Syntax Stream Generative</title>
-  <link rel="stylesheet" href="https://use.typekit.net/qlv0xew.css">
+  <link rel="stylesheet" href="https://use.typekit.net/qlv0xew.css" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://use.typekit.net/qlv0xew.css"></noscript>
   <script type="importmap">
     {
       "imports": {
@@ -19,13 +20,6 @@
       font-style: normal;
       font-weight: 400 700;
       src: url("./vendor/cormorantgaramond.woff2") format("woff2");
-      font-display: swap;
-    }
-    @font-face {
-      font-family: "aether";
-      font-style: normal;
-      font-weight: 400;
-      src: url("./vendor/aether.latin.woff2") format("woff2");
       font-display: swap;
     }
 
@@ -67,7 +61,7 @@
       pointer-events: none;
     }
     canvas { display: block; background: transparent; }
-    #cursor-trail-canvas {
+    #custom-cursor-canvas {
       position: fixed;
       inset: 0;
       width: 100%;
@@ -406,6 +400,76 @@
       touch-action: pan-y;
       cursor: grab;
     }
+    .riff-slide-reveal {
+      position: absolute;
+      right: clamp(4px, 0.9vw, 22px);
+      top: calc(50% + var(--nav-height) * 0.05);
+      width: min(60vw, 1080px);
+      aspect-ratio: 1920 / 1166;
+      z-index: 4;
+      pointer-events: none;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      opacity: 0;
+      transform: translate3d(44px, -50%, 0);
+      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+      contain: layout style;
+    }
+    .riff-slide-reveal.is-visible {
+      opacity: 1;
+      transform: translate3d(0, -50%, 0);
+    }
+    .riff-slide-reveal::before {
+      content: "";
+      position: absolute;
+      inset: -6% -4%;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 38% 36% at 32% 52%, rgba(210, 125, 225, 0.22) 0%, rgba(165, 92, 196, 0.08) 50%, transparent 80%),
+        radial-gradient(ellipse 26% 24% at 77% 36%, rgba(255, 255, 255, 0.09) 0%, transparent 72%);
+    }
+    .riff-slide-reveal img,
+    .riff-slide-reveal canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+    }
+    .riff-slide-reveal.is-buig::before {
+      background:
+        radial-gradient(ellipse 38% 36% at 32% 52%, rgba(255, 224, 150, 0.035) 0%, rgba(125, 180, 255, 0.02) 52%, transparent 80%),
+        radial-gradient(ellipse 26% 24% at 77% 36%, rgba(255, 255, 255, 0.025) 0%, transparent 72%);
+    }
+    .riff-slide-reveal.is-lumen::before {
+      background:
+        radial-gradient(ellipse 38% 36% at 32% 55%, rgba(225, 138, 72, 0.14) 0%, rgba(185, 102, 52, 0.045) 52%, transparent 80%),
+        radial-gradient(ellipse 26% 24% at 74% 36%, rgba(255, 255, 255, 0.04) 0%, transparent 72%);
+    }
+    .riff-slide-reveal.is-mono::before {
+      background:
+        radial-gradient(ellipse 38% 36% at 30% 52%, rgba(195, 212, 230, 0.11) 0%, rgba(145, 165, 185, 0.04) 52%, transparent 80%),
+        radial-gradient(ellipse 26% 24% at 75% 36%, rgba(255, 255, 255, 0.04) 0%, transparent 72%);
+    }
+    .riff-slide-reveal.is-braun::before {
+      background:
+        radial-gradient(ellipse 40% 38% at 32% 55%, rgba(225, 132, 105, 0.22) 0%, rgba(185, 92, 72, 0.08) 52%, transparent 80%),
+        radial-gradient(ellipse 26% 24% at 74% 36%, rgba(255, 255, 255, 0.08) 0%, transparent 72%);
+    }
+    @media (max-width: 768px) {
+      .riff-slide-reveal {
+        right: 5vw;
+        top: auto;
+        bottom: 4vh;
+        width: 90vw;
+        transform: translate3d(32px, 0, 0);
+      }
+      .riff-slide-reveal.is-visible {
+        transform: translate3d(0, 0, 0);
+      }
+    }
 
   </style>
 </head>
@@ -418,7 +482,7 @@
 
   <header id="main-navbar" aria-label="Primary Navigation">
     <div id="nav-bg" aria-hidden="true"></div>
-    <a href="#home-3" class="nav-link">pROJECTS</a>
+    <a href="#home-3" class="nav-link">Work</a>
     <a href="#about" class="nav-link">About</a>
   </header>
 
@@ -471,6 +535,26 @@
     <section id="home-3" class="screen-section" aria-label="Featured Showcase">
       <div class="home3-grid" aria-hidden="true"></div>
       <div id="circle-cards-stage" aria-label="Floating Project Cards"></div>
+      <div class="riff-slide-reveal is-riff" id="slide-panel-0" aria-hidden="true">
+        <img src="./4r.svg" alt="RiFF project overview" loading="eager" decoding="async" draggable="false">
+        <canvas width="1600" height="972" style="display:none;"></canvas>
+      </div>
+      <div class="riff-slide-reveal is-lumen" id="slide-panel-1" aria-hidden="true">
+        <img src="./lumen%20final.svg" alt="Lumen Orbit project overview" loading="eager" decoding="async" draggable="false">
+        <canvas width="1600" height="972" style="display:none;"></canvas>
+      </div>
+      <div class="riff-slide-reveal is-buig" id="slide-panel-2" aria-hidden="true">
+        <img src="./buig.svg" alt="BUILDABLE project overview" loading="eager" decoding="async" draggable="false">
+        <canvas width="1600" height="972" style="display:none;"></canvas>
+      </div>
+      <div class="riff-slide-reveal is-braun" id="slide-panel-3" aria-hidden="true">
+        <img src="./braun%20dw.svg" alt="BRAUN T 16 project overview" loading="eager" decoding="async" draggable="false">
+        <canvas width="1600" height="972" style="display:none;"></canvas>
+      </div>
+      <div class="riff-slide-reveal is-mono" id="slide-panel-4" aria-hidden="true">
+        <img src="./monoshauhi.svg" alt="MONOSASHI project overview" loading="eager" decoding="async" draggable="false">
+        <canvas width="1600" height="972" style="display:none;"></canvas>
+      </div>
     </section>
     <!-- Add more portfolio sections (#projects, #about, etc.) below this line -->
   </main>
@@ -1804,7 +1888,7 @@ animate();
       function updateCameraPlacement(w, h) {
         const aspect = Math.max(0.5, w / Math.max(1, h));
         camera.aspect = aspect;
-        camera.position.set(0, -0.05, aspect < 1 ? 11.4 : 9.2);
+        camera.position.set(0, -0.18, aspect < 1 ? 12.6 : 10.2);
         camera.updateProjectionMatrix();
       }
       updateCameraPlacement(initialW, initialH);
@@ -1840,7 +1924,7 @@ animate();
         color: 0xc8b293,
         size: 0.042,
         transparent: true,
-        opacity: 0.36,
+        opacity: 0.12,
         blending: THREE.AdditiveBlending,
         depthWrite: false
       }));
@@ -2060,12 +2144,139 @@ animate();
       let targetAngle = 0;
       let isDragging = false;
       let startPointerX = 0;
+      let startPointerY = 0;
       let startAngle = 0;
       let dragVelocity = 0;
       let lastPointerX = 0;
       let lastPointerTime = 0;
       let hoveredCardIndex = -1;
       let lastScrollY = window.scrollY;
+      let hasMouseInStage = false;
+      let lastClientX = 0;
+      let lastClientY = 0;
+      let riffBlend = 0;
+      let activeSlideCard = -1;
+      let pendingSlideCard = -1;
+      let isRiffActive = false;
+      let riffEnterTimer = null;
+      let wasRiffActiveOnDown = false;
+      let riffRearmAt = 0;
+      const SLIDE_CONFIGS = {
+        0: { el: document.getElementById('slide-panel-0'), glowBlur: 22, glowColor: 'rgba(210, 128, 224, 0.24)' },
+        1: { el: document.getElementById('slide-panel-1'), glowBlur: 0, glowColor: '' },
+        2: { el: document.getElementById('slide-panel-2'), glowBlur: 9, glowColor: 'rgba(255, 220, 150, 0.05)' },
+        3: { el: document.getElementById('slide-panel-3'), glowBlur: 20, glowColor: 'rgba(225, 138, 110, 0.22)' },
+        4: { el: document.getElementById('slide-panel-4'), glowBlur: 0, glowColor: '' }
+      };
+
+      // Bake each heavy multi-MB SVG once onto a cached GPU canvas so reveal animations run at 120fps
+      function bakeSlidePanel(cardIdx) {
+        const cfg = SLIDE_CONFIGS[cardIdx];
+        if (!cfg || !cfg.el || cfg.baked) return;
+        const img = cfg.el.querySelector('img');
+        const canvas = cfg.el.querySelector('canvas');
+        if (!img || !canvas) return;
+        const finishBake = function() {
+          if (cfg.baked || !img.naturalWidth) return;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+          const w = canvas.width;
+          const h = canvas.height;
+          ctx.clearRect(0, 0, w, h);
+          if (cfg.glowBlur > 0 && cfg.glowColor) {
+            ctx.save();
+            ctx.shadowColor = cfg.glowColor;
+            ctx.shadowBlur = cfg.glowBlur;
+            ctx.drawImage(img, 0, 0, w, h);
+            ctx.restore();
+          }
+          ctx.drawImage(img, 0, 0, w, h);
+          canvas.style.display = 'block';
+          img.style.display = 'none';
+          cfg.baked = true;
+        };
+        if (img.complete && img.naturalWidth > 0) {
+          if (typeof img.decode === 'function') {
+            img.decode().then(finishBake).catch(finishBake);
+          } else {
+            finishBake();
+          }
+        } else {
+          img.addEventListener('load', function() {
+            if (typeof img.decode === 'function') {
+              img.decode().then(finishBake).catch(finishBake);
+            } else {
+              finishBake();
+            }
+          }, { once: true });
+        }
+      }
+
+      const scheduleIdle = window.requestIdleCallback || function(fn) { return setTimeout(fn, 120); };
+      [0, 1, 2, 3, 4].forEach(function(idx, order) {
+        scheduleIdle(function() { bakeSlidePanel(idx); }, { timeout: 600 + order * 350 });
+      });
+
+      function cancelRiffEnter() {
+        if (riffEnterTimer) {
+          clearTimeout(riffEnterTimer);
+          riffEnterTimer = null;
+        }
+        pendingSlideCard = -1;
+      }
+
+      function setActiveSlideCard(cardIdx) {
+        const slide = SLIDE_CONFIGS[cardIdx];
+        const active = !!slide;
+        if (!active) cancelRiffEnter();
+        Object.keys(SLIDE_CONFIGS).forEach(function(k) {
+          const panel = SLIDE_CONFIGS[k].el;
+          if (panel) panel.classList.toggle('is-visible', active && Number(k) === cardIdx);
+        });
+        activeSlideCard = active ? cardIdx : -1;
+        if (isRiffActive !== active) {
+          isRiffActive = active;
+          if (!active) {
+            riffRearmAt = performance.now() + 650;
+          }
+        }
+      }
+
+      function scheduleRiffEnter(cardIdx) {
+        if (!SLIDE_CONFIGS[cardIdx] || isRiffActive || performance.now() < riffRearmAt) return;
+        if (riffEnterTimer && pendingSlideCard === cardIdx) return;
+        cancelRiffEnter();
+        pendingSlideCard = cardIdx;
+        bakeSlidePanel(cardIdx);
+        riffEnterTimer = setTimeout(function() {
+          const targetIdx = pendingSlideCard;
+          riffEnterTimer = null;
+          pendingSlideCard = -1;
+          setActiveSlideCard(targetIdx);
+        }, 650);
+      }
+
+      const _projVec = new THREE.Vector3();
+      function isPointNearCard(cardIdx, clientX, clientY, padPx) {
+        const cardMesh = cardMeshes[cardIdx];
+        if (!cardMesh) return false;
+        cardMesh.updateWorldMatrix(true, false);
+        const rect = renderer.domElement.getBoundingClientRect();
+        const hw = cardW * 0.5;
+        const hh = cardH * 0.5;
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        const corners = [[-hw, -hh, 0], [hw, -hh, 0], [-hw, hh, 0], [hw, hh, 0], [0, 0, 0.25]];
+        for (let k = 0; k < corners.length; k++) {
+          _projVec.set(corners[k][0], corners[k][1], corners[k][2]).applyMatrix4(cardMesh.matrixWorld).project(camera);
+          const sx = rect.left + (_projVec.x * 0.5 + 0.5) * rect.width;
+          const sy = rect.top + (-_projVec.y * 0.5 + 0.5) * rect.height;
+          if (sx < minX) minX = sx;
+          if (sx > maxX) maxX = sx;
+          if (sy < minY) minY = sy;
+          if (sy > maxY) maxY = sy;
+        }
+        return clientX >= minX - padPx && clientX <= maxX + padPx && clientY >= minY - padPx && clientY <= maxY + padPx;
+      }
 
       function updateCardPositions() {
         const radius = CONFIG.ringRadius;
@@ -2088,7 +2299,8 @@ animate();
           mesh.rotation.y = theta + Math.PI / 2;
 
           const normalizedDepth = (z + radius) / (2 * radius);
-          const brightness = THREE.MathUtils.lerp(0.55, 1.0, normalizedDepth);
+          const focusAtten = THREE.MathUtils.lerp(1.0, i === activeSlideCard ? 0.78 : 0.48, riffBlend);
+          const brightness = THREE.MathUtils.lerp(0.55, 1.0, normalizedDepth) * focusAtten;
           mesh.material.color.setRGB(brightness, brightness, brightness);
 
           const isHovered = (hoveredCardIndex === i);
@@ -2126,20 +2338,54 @@ animate();
       }
 
       stageEl.addEventListener('mousedown', function(e) {
-        isDragging = true;
+        wasRiffActiveOnDown = isRiffActive;
         const coords = getPointerCoords(e);
         startPointerX = coords.clientX;
+        startPointerY = coords.clientY;
         lastPointerX = coords.clientX;
         startAngle = targetAngle;
         dragVelocity = 0;
         lastPointerTime = performance.now();
-        stageEl.style.cursor = 'grabbing';
+        isDragging = !wasRiffActiveOnDown;
+        cancelRiffEnter();
+        stageEl.style.cursor = wasRiffActiveOnDown ? 'pointer' : 'grabbing';
       });
+
+      function evaluateHoverAtPointer(clientX, clientY) {
+        if (isDragging) return;
+        raycaster.setFromCamera(mouse, camera);
+        const hits = raycaster.intersectObjects(cardMeshes);
+        hoveredCardIndex = hits.length > 0 ? hits[0].object.userData.index : -1;
+        stageEl.style.cursor = (isRiffActive || hoveredCardIndex >= 0) ? 'pointer' : 'grab';
+
+        if (!isRiffActive) {
+          if (SLIDE_CONFIGS[hoveredCardIndex]) {
+            scheduleRiffEnter(hoveredCardIndex);
+          } else if (riffEnterTimer) {
+            if (hoveredCardIndex < 0 && pendingSlideCard >= 0 && isPointNearCard(pendingSlideCard, clientX, clientY, 24)) {
+              hoveredCardIndex = pendingSlideCard;
+            } else {
+              cancelRiffEnter();
+            }
+          }
+        }
+      }
 
       window.addEventListener('mousemove', function(e) {
         const rect = sectionEl.getBoundingClientRect();
-        if (!isDragging && (rect.bottom < 0 || rect.top > window.innerHeight)) return;
+        if (!isDragging && (rect.bottom < 0 || rect.top > window.innerHeight)) {
+          hasMouseInStage = false;
+          if (isRiffActive || hoveredCardIndex !== -1) {
+            hoveredCardIndex = -1;
+            setActiveSlideCard(-1);
+          }
+          return;
+        }
         const coords = getPointerCoords(e);
+        lastClientX = coords.clientX;
+        lastClientY = coords.clientY;
+        hasMouseInStage = coords.clientX >= rect.left && coords.clientX <= rect.right &&
+                          coords.clientY >= rect.top && coords.clientY <= rect.bottom;
         mouse.set(coords.ndcX, coords.ndcY);
 
         if (isDragging) {
@@ -2151,36 +2397,57 @@ animate();
           dragVelocity = (coords.clientX - lastPointerX) / dt;
           lastPointerX = coords.clientX;
           lastPointerTime = now;
-        } else {
-          raycaster.setFromCamera(mouse, camera);
-          const hits = raycaster.intersectObjects(cardMeshes);
-          hoveredCardIndex = hits.length > 0 ? hits[0].object.userData.index : -1;
-          stageEl.style.cursor = hoveredCardIndex >= 0 ? 'pointer' : 'grab';
+        } else if (hasMouseInStage) {
+          evaluateHoverAtPointer(coords.clientX, coords.clientY);
         }
       }, { passive: true });
 
+      sectionEl.addEventListener('mouseleave', function() {
+        hasMouseInStage = false;
+        hoveredCardIndex = -1;
+        cancelRiffEnter();
+      });
+
+      function handleCardClick(coords, maxDist) {
+        if (Math.hypot(coords.clientX - startPointerX, coords.clientY - startPointerY) >= maxDist) return;
+        mouse.set(coords.ndcX, coords.ndcY);
+        raycaster.setFromCamera(mouse, camera);
+        const hits = raycaster.intersectObjects(cardMeshes);
+        if (hits.length === 0) return;
+        const hitIdx = hits[0].object.userData.index;
+        focusCardByIndex(hitIdx);
+        if (SLIDE_CONFIGS[hitIdx]) {
+          bakeSlidePanel(hitIdx);
+          setActiveSlideCard(hitIdx);
+        }
+      }
+
       window.addEventListener('mouseup', function(e) {
+        const coords = getPointerCoords(e);
+        if (wasRiffActiveOnDown) {
+          wasRiffActiveOnDown = false;
+          if (Math.hypot(coords.clientX - startPointerX, coords.clientY - startPointerY) < 12) {
+            setActiveSlideCard(-1);
+          }
+          return;
+        }
         if (!isDragging) return;
         isDragging = false;
         stageEl.style.cursor = hoveredCardIndex >= 0 ? 'pointer' : 'grab';
         targetAngle += dragVelocity * CONFIG.scrollSensitivity * 0.08;
-        const coords = getPointerCoords(e);
-        if (Math.abs(coords.clientX - startPointerX) < 8) {
-          mouse.set(coords.ndcX, coords.ndcY);
-          raycaster.setFromCamera(mouse, camera);
-          const hits = raycaster.intersectObjects(cardMeshes);
-          if (hits.length > 0) focusCardByIndex(hits[0].object.userData.index);
-        }
+        handleCardClick(coords, 10);
       });
 
       stageEl.addEventListener('touchstart', function(e) {
-        isDragging = true;
+        wasRiffActiveOnDown = isRiffActive;
         const coords = getPointerCoords(e);
         startPointerX = coords.clientX;
+        startPointerY = coords.clientY;
         lastPointerX = coords.clientX;
         startAngle = targetAngle;
         dragVelocity = 0;
         lastPointerTime = performance.now();
+        isDragging = !wasRiffActiveOnDown;
       }, { passive: true });
 
       stageEl.addEventListener('touchmove', function(e) {
@@ -2195,10 +2462,19 @@ animate();
         lastPointerTime = now;
       }, { passive: true });
 
-      stageEl.addEventListener('touchend', function() {
+      stageEl.addEventListener('touchend', function(e) {
+        const coords = getPointerCoords(e);
+        if (wasRiffActiveOnDown) {
+          wasRiffActiveOnDown = false;
+          if (Math.hypot(coords.clientX - startPointerX, coords.clientY - startPointerY) < 14) {
+            setActiveSlideCard(-1);
+          }
+          return;
+        }
         if (!isDragging) return;
         isDragging = false;
         targetAngle += dragVelocity * CONFIG.scrollSensitivity * 0.08;
+        handleCardClick(coords, 14);
       }, { passive: true });
 
       // Gentle page-scroll coupling without blocking vertical scrolling
@@ -2237,11 +2513,26 @@ animate();
         const delta = Math.min(0.05, clock.getDelta());
         const elapsed = clock.getElapsedTime();
 
-        if (!isDragging) {
+        if (!isDragging && hoveredCardIndex < 0 && !isRiffActive) {
           targetAngle += CONFIG.autoDriftSpeed * 0.18 * delta;
         }
         currentAngle = THREE.MathUtils.lerp(currentAngle, targetAngle, Math.min(1, delta * 5.2));
+        riffBlend = THREE.MathUtils.lerp(riffBlend, isRiffActive ? 1 : 0, 1 - Math.exp(-delta * 6.5));
+
+        const targetScale = camera.aspect < 1 ? 0.64 : 0.70;
+        const slideTargetZ = camera.aspect < 1 ? -1.4 : -1.6;
+        const halfWback = (camera.position.z - slideTargetZ) * Math.tan(22 * Math.PI / 180) * camera.aspect;
+        const slideTargetX = camera.aspect < 1 ? 0 : -0.56 * halfWback;
+        const slideTargetY = camera.aspect < 1 ? 1.15 : 0.26;
+
+        ringPivot.position.x = THREE.MathUtils.lerp(0, slideTargetX, riffBlend);
+        ringPivot.position.y = THREE.MathUtils.lerp(0, slideTargetY, riffBlend);
+        ringPivot.position.z = THREE.MathUtils.lerp(0, slideTargetZ, riffBlend);
+        ringPivot.scale.setScalar(THREE.MathUtils.lerp(1.0, targetScale, riffBlend));
         updateCardPositions();
+        if (hasMouseInStage && !isDragging && !isRiffActive) {
+          evaluateHoverAtPointer(lastClientX, lastClientY);
+        }
 
         const pos = dustGeo.attributes.position.array;
         for (let i = 0; i < DUST_COUNT; i++) {
@@ -2608,110 +2899,41 @@ animate();
     })();
   </script>
 
-  <canvas id="cursor-trail-canvas" aria-hidden="true"></canvas>
+  <canvas id="custom-cursor-canvas" aria-hidden="true"></canvas>
   <script>
     (function() {
-      var trailCanvas = document.getElementById('cursor-trail-canvas');
-      if (!trailCanvas) return;
-      var trailCtx = trailCanvas.getContext('2d');
-      if (!trailCtx) return;
-
-      var TRAIL_CFG = {
-        text: 'dESIGNER??',
-        baseFontSize: 11,
-        refFontSize: 73,
-        letterSpacing: 1,
-        fontFamily: 'aether',
-        fontStyle: 'normal',
-        fontWeight: 400,
-        textColor: '#020101',
-        showHighlight: true,
-        highlightColor: '#E9E6E6',
-        padX: 5,
-        padY: 4,
-        followSpeed: 0.17,
-        stiffness: 8,
-        resolution: 180
-      };
+      var cursorCanvas = document.getElementById('custom-cursor-canvas');
+      if (!cursorCanvas) return;
+      var ctx = cursorCanvas.getContext('2d');
+      if (!ctx) return;
 
       var dpr = 1;
       var viewW = window.innerWidth;
       var viewH = window.innerHeight;
-      var fontSize = TRAIL_CFG.baseFontSize;
-      var scale = fontSize / TRAIL_CFG.refFontSize;
-      var effLetterSpacing = TRAIL_CFG.letterSpacing * scale;
-      var effPadX = TRAIL_CFG.padX * scale;
-      var effPadY = TRAIL_CFG.padY * scale;
       var mouse = { x: viewW * 0.5, y: viewH * 0.5 };
+      var ring = { x: viewW * 0.5, y: viewH * 0.5 };
       var hasPointer = false;
-      var showDot = false;
-      var dotRadius = 5.5;
-      var targetDotRadius = 5.5;
+      var cursorAlpha = 0;
+      var targetAlpha = 0;
+      var dotRadius = 4.5;
+      var targetDotRadius = 4.5;
+      var ringRadius = 15;
+      var targetRingRadius = 15;
       var isPointerDown = false;
       var isHoverInteractive = false;
-      var trailAlpha = 0;
-      var targetAlpha = 0;
-      var touchFadeTimer = null;
       var running = false;
-      var metricsDirty = true;
-
-      var res = TRAIL_CFG.resolution;
-      var points = new Array(res);
-      var segDx = new Float32Array(res - 1);
-      var segDy = new Float32Array(res - 1);
-      var segLen = new Float32Array(res - 1);
-      var segAngle = new Float32Array(res - 1);
-      var segCum = new Float32Array(res);
-      for (var i = 0; i < res; i++) {
-        points[i] = { x: mouse.x, y: mouse.y };
-      }
-
-      var charMetrics = [];
-      var totalWidth = 0;
-      var spacingOverride = 0;
-
-      function computeFontSize() {
-        return Math.round(Math.min(TRAIL_CFG.baseFontSize, Math.max(9, viewW * 0.0062)));
-      }
 
       function syncCanvasSize() {
         dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         viewW = Math.max(1, window.innerWidth);
         viewH = Math.max(1, window.innerHeight);
-        var nextFont = computeFontSize();
-        if (nextFont !== fontSize) {
-          fontSize = nextFont;
-          metricsDirty = true;
-        }
         var targetW = Math.round(viewW * dpr);
         var targetH = Math.round(viewH * dpr);
-        if (trailCanvas.width !== targetW || trailCanvas.height !== targetH) {
-          trailCanvas.width = targetW;
-          trailCanvas.height = targetH;
+        if (cursorCanvas.width !== targetW || cursorCanvas.height !== targetH) {
+          cursorCanvas.width = targetW;
+          cursorCanvas.height = targetH;
         }
-        trailCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        metricsDirty = true;
-      }
-
-      function rebuildMetrics() {
-        fontSize = computeFontSize();
-        scale = fontSize / TRAIL_CFG.refFontSize;
-        effLetterSpacing = TRAIL_CFG.letterSpacing * scale;
-        effPadX = Math.max(0.8, TRAIL_CFG.padX * scale);
-        effPadY = Math.max(0.8, TRAIL_CFG.padY * scale);
-        trailCtx.font = TRAIL_CFG.fontStyle + ' ' + TRAIL_CFG.fontWeight + ' ' + fontSize + 'px ' + TRAIL_CFG.fontFamily + ', sans-serif';
-        var chars = TRAIL_CFG.text.split('');
-        charMetrics = new Array(chars.length);
-        totalWidth = 0;
-        for (var i = 0; i < chars.length; i++) {
-          var w = trailCtx.measureText(chars[i]).width;
-          charMetrics[i] = { char: chars[i], width: w, startDist: totalWidth };
-          totalWidth += w + effLetterSpacing;
-        }
-        if (chars.length > 0) totalWidth -= effLetterSpacing;
-        var est = trailCtx.measureText(TRAIL_CFG.text).width + effLetterSpacing * chars.length + effPadX * 2;
-        spacingOverride = (est / Math.max(1, res - 1)) * 1.1;
-        metricsDirty = false;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
       function ensureRunning() {
@@ -2721,38 +2943,35 @@ animate();
         }
       }
 
-      function activatePointer(x, y) {
-        mouse.x = x;
-        mouse.y = y;
-        if (!hasPointer) {
-          hasPointer = true;
-          for (var i = 0; i < res; i++) {
-            points[i].x = x;
-            points[i].y = y;
-          }
-        }
-        targetAlpha = 1;
-        ensureRunning();
+      function updateTargetRadii() {
+        targetDotRadius = isPointerDown ? 3.5 : (isHoverInteractive ? 5.6 : 4.5);
+        targetRingRadius = isPointerDown ? 11.5 : (isHoverInteractive ? 20 : 15);
       }
 
       window.addEventListener('mousemove', function(e) {
-        if (touchFadeTimer) { clearTimeout(touchFadeTimer); touchFadeTimer = null; }
-        showDot = true;
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        if (!hasPointer) {
+          hasPointer = true;
+          ring.x = mouse.x;
+          ring.y = mouse.y;
+        }
         var tgt = e.target;
         isHoverInteractive = !!(tgt && tgt.closest && tgt.closest('a, button, [role="button"]'));
-        targetDotRadius = isPointerDown ? 4.2 : (isHoverInteractive ? 7.5 : 5.5);
-        activatePointer(e.clientX, e.clientY);
+        updateTargetRadii();
+        targetAlpha = 1;
+        ensureRunning();
       }, { passive: true });
 
       window.addEventListener('mousedown', function() {
         isPointerDown = true;
-        targetDotRadius = 4.2;
+        updateTargetRadii();
         ensureRunning();
       }, { passive: true });
 
       window.addEventListener('mouseup', function() {
         isPointerDown = false;
-        targetDotRadius = isHoverInteractive ? 7.5 : 5.5;
+        updateTargetRadii();
         ensureRunning();
       }, { passive: true });
 
@@ -2762,29 +2981,7 @@ animate();
         ensureRunning();
       }, { passive: true });
 
-      window.addEventListener('touchstart', function(e) {
-        if (!e.touches || !e.touches[0]) return;
-        showDot = false;
-        if (touchFadeTimer) { clearTimeout(touchFadeTimer); touchFadeTimer = null; }
-        activatePointer(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: true });
-
-      window.addEventListener('touchmove', function(e) {
-        if (!e.touches || !e.touches[0]) return;
-        showDot = false;
-        if (touchFadeTimer) { clearTimeout(touchFadeTimer); touchFadeTimer = null; }
-        activatePointer(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: true });
-
-      window.addEventListener('touchend', function() {
-        if (touchFadeTimer) clearTimeout(touchFadeTimer);
-        touchFadeTimer = setTimeout(function() {
-          targetAlpha = 0;
-          ensureRunning();
-        }, 550);
-      }, { passive: true });
-
-      window.addEventListener('touchcancel', function() {
+      window.addEventListener('touchstart', function() {
         targetAlpha = 0;
         ensureRunning();
       }, { passive: true });
@@ -2795,175 +2992,77 @@ animate();
       }, { passive: true });
 
       syncCanvasSize();
-      if (document.fonts && document.fonts.load) {
-        document.fonts.load('400 73px "aether"').then(function() {
-          metricsDirty = true;
-          if (hasPointer) ensureRunning();
-        }).catch(function() {});
-      }
-
-      function sampleRibbonAt(dist, state, firstAngle) {
-        if (dist <= 0) {
-          return { x: points[0].x, y: points[0].y, angle: firstAngle };
-        }
-        var lastSegIdx = res - 2;
-        while (state.idx < lastSegIdx && segCum[state.idx + 1] < dist) {
-          state.idx++;
-        }
-        var idx = state.idx;
-        var len = segLen[idx];
-        if (len < 0.0001) {
-          return { x: points[idx].x, y: points[idx].y, angle: segAngle[idx] };
-        }
-        var t = (dist - segCum[idx]) / len;
-        if (t > 1) t = 1;
-        return {
-          x: points[idx].x + segDx[idx] * t,
-          y: points[idx].y + segDy[idx] * t,
-          angle: segAngle[idx]
-        };
-      }
 
       function frame() {
         if (document.hidden) {
           running = false;
           return;
         }
-        if (metricsDirty) rebuildMetrics();
 
-        // Smooth fade in/out so dead-start hero stays clean before pointer enters
-        var alphaDiff = targetAlpha - trailAlpha;
-        if (Math.abs(alphaDiff) > 0.004) {
-          trailAlpha += alphaDiff * 0.16;
-        } else {
-          trailAlpha = targetAlpha;
-        }
+        var alphaDiff = targetAlpha - cursorAlpha;
+        if (Math.abs(alphaDiff) > 0.004) cursorAlpha += alphaDiff * 0.2;
+        else cursorAlpha = targetAlpha;
 
-        if (trailAlpha <= 0.003 && targetAlpha === 0) {
-          trailAlpha = 0;
-          trailCtx.clearRect(0, 0, viewW, viewH);
+        if (cursorAlpha <= 0.003 && targetAlpha === 0) {
+          cursorAlpha = 0;
+          ctx.clearRect(0, 0, viewW, viewH);
           running = false;
           return;
         }
 
-        var effStiffness = Math.max(TRAIL_CFG.stiffness * scale, spacingOverride);
-        var headDx = (mouse.x - points[0].x) * TRAIL_CFG.followSpeed;
-        var headDy = (mouse.y - points[0].y) * TRAIL_CFG.followSpeed;
-        points[0].x += headDx;
-        points[0].y += headDy;
-
-        var maxMove = Math.abs(headDx) + Math.abs(headDy);
-        segCum[0] = 0;
-        var lastKnownAngle = 0;
-        var firstAngle = 0;
-        var foundFirstAngle = false;
-
-        for (var i = 1; i < res; i++) {
-          var p1 = points[i - 1];
-          var p2 = points[i];
-          var dx = p1.x - p2.x;
-          var dy = p1.y - p2.y;
-          var dist = Math.sqrt(dx * dx + dy * dy);
-          if (Math.abs(dist - effStiffness) > 0.01) {
-            var angle = Math.atan2(dy, dx);
-            var nx = p1.x - Math.cos(angle) * effStiffness;
-            var ny = p1.y - Math.sin(angle) * effStiffness;
-            var md = Math.abs(nx - p2.x) + Math.abs(ny - p2.y);
-            if (md > maxMove) maxMove = md;
-            p2.x = nx;
-            p2.y = ny;
-          }
-
-          var sdx = p2.x - p1.x;
-          var sdy = p2.y - p1.y;
-          var slen = Math.sqrt(sdx * sdx + sdy * sdy);
-          var sang = slen >= 0.0001 ? Math.atan2(sdy, sdx) : lastKnownAngle;
-          if (slen >= 0.0001) {
-            lastKnownAngle = sang;
-            if (!foundFirstAngle) {
-              firstAngle = sang;
-              foundFirstAngle = true;
-            }
-          }
-          segDx[i - 1] = sdx;
-          segDy[i - 1] = sdy;
-          segLen[i - 1] = slen;
-          segAngle[i - 1] = sang;
-          segCum[i] = segCum[i - 1] + slen;
-        }
-
-        trailCtx.clearRect(0, 0, viewW, viewH);
-        trailCtx.save();
-        trailCtx.globalAlpha = trailAlpha;
-        trailCtx.font = TRAIL_CFG.fontStyle + ' ' + TRAIL_CFG.fontWeight + ' ' + fontSize + 'px ' + TRAIL_CFG.fontFamily + ', sans-serif';
-        trailCtx.textAlign = 'center';
-        trailCtx.textBaseline = 'middle';
-
-        var trailGap = 6 + fontSize * 0.5 + effPadY + Math.max(dotRadius, 5.5);
-
-        // Continuous highlight ribbon (offset behind the white dot cursor)
-        if (TRAIL_CFG.showHighlight && TRAIL_CFG.text.trim() !== '') {
-          trailCtx.beginPath();
-          trailCtx.lineCap = 'round';
-          trailCtx.lineJoin = 'round';
-          trailCtx.strokeStyle = TRAIL_CFG.highlightColor;
-          trailCtx.lineWidth = fontSize + effPadY * 2;
-
-          var hlState = { idx: 0 };
-          var step = Math.max(1.2, 5 * scale);
-          var startD = trailGap - effPadX;
-          var endD = trailGap + totalWidth + effPadX;
-          for (var d = startD; d <= endD; d += step) {
-            var pos = sampleRibbonAt(d > 0 ? d : 0, hlState, firstAngle);
-            if (d === startD) trailCtx.moveTo(pos.x, pos.y);
-            else trailCtx.lineTo(pos.x, pos.y);
-          }
-          var endPos = sampleRibbonAt(endD, hlState, firstAngle);
-          trailCtx.lineTo(endPos.x, endPos.y);
-          trailCtx.stroke();
-        }
-
-        // Flowing characters rotated smoothly along the trail behind the dot
-        trailCtx.fillStyle = TRAIL_CFG.textColor;
-        var chState = { idx: 0 };
-        for (var c = 0; c < charMetrics.length; c++) {
-          var m = charMetrics[c];
-          var centerDist = trailGap + m.startDist + m.width * 0.5;
-          var cPos = sampleRibbonAt(centerDist, chState, firstAngle);
-          trailCtx.save();
-          trailCtx.translate(cPos.x, cPos.y);
-          trailCtx.rotate(cPos.angle);
-          trailCtx.fillText(m.char, 0, 0);
-          trailCtx.restore();
-        }
-
-        // Crisp white dot cursor leading the ribbon trail
         var dotDiff = targetDotRadius - dotRadius;
-        if (Math.abs(dotDiff) > 0.04) dotRadius += dotDiff * 0.24;
+        if (Math.abs(dotDiff) > 0.03) dotRadius += dotDiff * 0.24;
         else dotRadius = targetDotRadius;
 
-        if (showDot) {
-          trailCtx.save();
-          trailCtx.beginPath();
-          trailCtx.arc(mouse.x, mouse.y, dotRadius, 0, Math.PI * 2);
-          trailCtx.shadowColor = 'rgba(255, 255, 255, 0.78)';
-          trailCtx.shadowBlur = 10;
-          trailCtx.fillStyle = '#FFFFFF';
-          trailCtx.fill();
-          trailCtx.shadowBlur = 0;
-          trailCtx.strokeStyle = 'rgba(10, 10, 12, 0.38)';
-          trailCtx.lineWidth = 0.85;
-          trailCtx.stroke();
-          trailCtx.restore();
-        }
+        var ringRDiff = targetRingRadius - ringRadius;
+        if (Math.abs(ringRDiff) > 0.04) ringRadius += ringRDiff * 0.22;
+        else ringRadius = targetRingRadius;
 
-        trailCtx.restore();
+        var rxDiff = mouse.x - ring.x;
+        var ryDiff = mouse.y - ring.y;
+        if (Math.abs(rxDiff) > 0.05) ring.x += rxDiff * 0.38;
+        else ring.x = mouse.x;
+        if (Math.abs(ryDiff) > 0.05) ring.y += ryDiff * 0.38;
+        else ring.y = mouse.y;
 
-        var settled = Math.abs(targetAlpha - trailAlpha) < 0.004 &&
-                      Math.abs(targetDotRadius - dotRadius) < 0.04 &&
-                      Math.abs(mouse.x - points[0].x) < 0.06 &&
-                      Math.abs(mouse.y - points[0].y) < 0.06 &&
-                      maxMove < 0.03;
+        ctx.clearRect(0, 0, viewW, viewH);
+        ctx.save();
+        ctx.globalAlpha = cursorAlpha;
+
+        // Wide outer stroke circle centered on the dot
+        ctx.beginPath();
+        ctx.arc(ring.x, ring.y, ringRadius, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(10, 10, 12, 0.24)';
+        ctx.lineWidth = 1.9;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(ring.x, ring.y, ringRadius, 0, Math.PI * 2);
+        ctx.shadowColor = 'rgba(255, 255, 255, 0.42)';
+        ctx.shadowBlur = 6;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+
+        // Crisp glowing white center dot
+        ctx.beginPath();
+        ctx.arc(mouse.x, mouse.y, dotRadius, 0, Math.PI * 2);
+        ctx.shadowColor = 'rgba(255, 255, 255, 0.85)';
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = 'rgba(10, 10, 12, 0.36)';
+        ctx.lineWidth = 0.85;
+        ctx.stroke();
+
+        ctx.restore();
+
+        var settled = Math.abs(targetAlpha - cursorAlpha) < 0.004 &&
+                      Math.abs(targetDotRadius - dotRadius) < 0.03 &&
+                      Math.abs(targetRingRadius - ringRadius) < 0.04 &&
+                      Math.abs(mouse.x - ring.x) < 0.05 &&
+                      Math.abs(mouse.y - ring.y) < 0.05;
         if (settled) {
           running = false;
         } else {
